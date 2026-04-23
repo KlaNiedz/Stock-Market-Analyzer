@@ -13,6 +13,8 @@ class DatabaseManager {
     bool openConnection(const QString& dbName);
     void closeConnection();
     bool isOpen() const;
+    bool initTables();
+    bool addInstrument(const QString& name, const QString& shortcut);
 
     private:
     QSqlDatabase m_db;

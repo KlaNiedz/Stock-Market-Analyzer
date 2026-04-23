@@ -1,4 +1,7 @@
 #include "DatabaseManager.h"
+#include "DatabaseQueries.h"
+#include <QSqlQuery>
+#include <QSqlError>
 #include <QDebug>
 
 DatabaseManager::DatabaseManager(){
@@ -26,4 +29,42 @@ void DatabaseManager::closeConnection(){
 
 bool DatabaseManager::isOpen() const{
     return m_db.isOpen();
+}
+
+bool DatabaseManager::initTables() {
+    if (!m_db.isOpen()) {
+        qDebug() << "Cant make tables - DB is not opened";
+        return false;
+    }
+
+    QSqlQuery query;
+    if (!query.exec(Queries::CreateInstrumentTable)) {
+        qDebug() << "Error while creating table: :"
+                 << query.lastError().text();
+        return false;
+    }
+
+    qDebug() << "Table has been made succesfully";
+    return true;
+}
+
+bool DatabaseManager::addInstrument(const QString& name, const QString& shortcut) {
+    if (!m_db.isOpen()) {
+        qWarning() << "Database not open. Cannot insert instrument.";
+        return false;
+    }
+
+    QSqlQuery query;
+    query.prepare(Queries::InsertInstrument);
+
+    query.bindValue(":name", name);
+    query.bindValue(":shortcut", shortcut);
+
+    if (!query.exec()) {
+        qCritical() << "Insert failed:" << query.lastError().text();
+        return false;
+    }
+
+    qDebug() << "Instrument added successfully:" << shortcut;
+    return true;
 }
