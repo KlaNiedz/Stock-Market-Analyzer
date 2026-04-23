@@ -2,7 +2,9 @@ set(SOURCES
     main.cpp
     ui/MainWindow.h
     ui/MainWindow.cpp
-)
+    db/DatabaseManager.h
+    db/DatabaseManager.cpp
+    )
 
 add_executable(StockMarketAnalyzer ${SOURCES})
 
