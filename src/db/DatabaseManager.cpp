@@ -44,7 +44,7 @@ bool DatabaseManager::initTables() {
         return false;
     }
 
-    qDebug() << "Table has been made succesfully";
+    qDebug() << "Database schema is readyS";
     return true;
 }
 
