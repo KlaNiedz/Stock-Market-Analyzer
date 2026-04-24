@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.16) 
+cmake_minimum_required(VERSION 3.16)
 
 project(StockMarketAnalyzer VERSION 1.0 LANGUAGES CXX)
 
@@ -14,4 +14,4 @@ qt_standard_project_setup()
 
 add_subdirectory(lib)
 add_subdirectory(src)
-# add_subdirectory(tests) 
+add_subdirectory(tests)
