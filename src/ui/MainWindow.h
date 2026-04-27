@@ -2,11 +2,19 @@
 #define MAINWINDOW_H
 #include <QMainWindow>
 #include <QLabel>
+#include "../DataService.h"
+
 
 class MainWindow : public QMainWindow{
     Q_OBJECT
     QLabel m_label;
 public:
     explicit MainWindow(QWidget *parent = nullptr);
+    void setService(DataService* service);
+
+private:
+    void onQuoteReady(const Quote& quote);
+
+    DataService* data_service;
 };
 #endif

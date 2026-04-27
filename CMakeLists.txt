@@ -8,10 +8,15 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 set(CMAKE_AUTORCC ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Core Widgets Charts Sql)
+find_package(Qt6 REQUIRED COMPONENTS Core Widgets Charts Sql Network Test)
 
 qt_standard_project_setup()
 
 add_subdirectory(lib)
 add_subdirectory(src)
 add_subdirectory(tests)
+
+target_include_directories(StockMarketAnalyzer PRIVATE 
+    ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/src 
+)

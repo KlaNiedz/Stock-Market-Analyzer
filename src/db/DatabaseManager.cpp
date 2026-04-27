@@ -1,8 +1,10 @@
 #include "DatabaseManager.h"
 #include "DatabaseQueries.h"
+#include "Models.h"
 #include <QSqlQuery>
 #include <QSqlError>
 #include <QDebug>
+#include <optional>
 
 DatabaseManager::DatabaseManager(){
     m_db = QSqlDatabase::addDatabase("QSQLITE");
@@ -39,7 +41,13 @@ bool DatabaseManager::initTables() {
 
     QSqlQuery query;
     if (!query.exec(Queries::CreateInstrumentTable)) {
-        qDebug() << "Error while creating table: :"
+        qDebug() << "Error while creating instrument table: :"
+                 << query.lastError().text();
+        return false;
+    }
+
+    if (!query.exec(Queries::CreateQuoteTable)) {
+        qDebug() << "Error while creating quotes table: :"
                  << query.lastError().text();
         return false;
     }
@@ -66,5 +74,25 @@ bool DatabaseManager::addInstrument(const QString& name, const QString& shortcut
     }
 
     qDebug() << "Instrument added successfully:" << shortcut;
+    return true;
+}
+
+bool DatabaseManager::saveQuote(const Quote& quote) {
+    QSqlQuery query;
+    query.prepare(Queries::InsertQuote);
+
+    query.bindValue(":symbol",     quote.symbol);
+    query.bindValue(":current",    quote.currentPrice);
+    query.bindValue(":change",     quote.change);
+    query.bindValue(":pct_change", quote.percentChange);
+    query.bindValue(":high",       quote.highPrice);
+    query.bindValue(":low",        quote.lowPrice);
+    query.bindValue(":open",       quote.openPrice);
+    query.bindValue(":prev_close", quote.previousClose);
+
+    if (!query.exec()) {
+        qCritical() << "saveQuote failed:" << query.lastError().text();
+        return false;
+    }
     return true;
 }
