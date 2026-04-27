@@ -18,7 +18,35 @@ TEST_CASE("DatabaseManager connection and setup", "[db]") {
 
     SECTION("Table initialization logic") {
         db.openConnection(":memory:");
+        db.initTables();
         CHECK(db.initTables() == true);
-        CHECK(db.initTables() == true);
+    }
+}
+
+TEST_CASE("Instrument operations", "[db]") {
+    DatabaseManager db;
+
+    REQUIRE(db.openConnection(":memory:") == true);
+    REQUIRE(db.initTables() == true);
+
+    SECTION("Adding a valid instrument") {
+        CHECK(db.addInstrument("Bitcoin", "BTC") == true);
+    }
+
+    SECTION("Handling duplicates (Unique constraint)") {
+        REQUIRE(db.addInstrument("Bitcoin", "BTC") == true);
+        CHECK(db.addInstrument("Ethereum", "BTC") == false);
+        CHECK(db.addInstrument("Bitcoin", "BTC_2") == false);
+    }
+
+    SECTION("Case sensitivity") {
+        REQUIRE(db.addInstrument("Bitcoin", "BTC") == true);
+        bool addedLowercase = db.addInstrument("Bitcoin Low", "btc");
+        CHECK(addedLowercase == false);
+    }
+
+    SECTION("Empty strings") {
+        CHECK(db.addInstrument("", "") == false);
+        CHECK(db.addInstrument("OnlyName", "") == false);
     }
 }

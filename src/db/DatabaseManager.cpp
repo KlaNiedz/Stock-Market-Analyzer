@@ -38,33 +38,37 @@ bool DatabaseManager::initTables() {
     }
 
     QSqlQuery query;
-    if (!query.exec(Queries::CreateInstrumentTable)) {
+    if (!query.exec(Queries::createInstrumentTable)) {
         qDebug() << "Error while creating table: :"
                  << query.lastError().text();
         return false;
     }
 
-    qDebug() << "Database schema is readyS";
+    qDebug() << "Database schema is ready";
     return true;
 }
 
-bool DatabaseManager::addInstrument(const QString& name, const QString& shortcut) {
+bool DatabaseManager::addInstrument(const QString& name, const QString& shortname) {
+    if(name.trimmed().isEmpty() || shortname.trimmed().isEmpty()){
+        qWarning() << "Cannot add instrument: Name or shortname is empty.";
+        return false;
+    }
     if (!m_db.isOpen()) {
         qWarning() << "Database not open. Cannot insert instrument.";
         return false;
     }
 
     QSqlQuery query;
-    query.prepare(Queries::InsertInstrument);
+    query.prepare(Queries::insertInstrument);
 
     query.bindValue(":name", name);
-    query.bindValue(":shortcut", shortcut);
+    query.bindValue(":shortname", shortname);
 
     if (!query.exec()) {
         qCritical() << "Insert failed:" << query.lastError().text();
         return false;
     }
 
-    qDebug() << "Instrument added successfully:" << shortcut;
+    qDebug() << "Instrument added successfully:" << shortname;
     return true;
 }

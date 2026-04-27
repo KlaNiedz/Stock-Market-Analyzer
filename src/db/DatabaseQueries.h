@@ -4,18 +4,18 @@
 #include <QString>
 
 namespace Queries {
-    const QString CreateInstrumentTable = R"(
+    const QString createInstrumentTable = R"(
         CREATE TABLE IF NOT EXISTS instruments(
             instrument_id INTEGER PRIMARY KEY AUTOINCREMENT,
-            name TEXT NOT NULL,
-            shortname TEXT NOT NULL
+            name TEXT NOT NULL UNIQUE,
+            shortname TEXT NOT NULL UNIQUE CHECK(shortname = UPPER(shortname))
             );
     )";
-    const QString InsertInstrument = R"(
-        INSERT INTO instruments (name, shortname) VALUES (:name, :shortcut);
+    const QString insertInstrument = R"(
+        INSERT INTO instruments (name, shortname) VALUES (:name, :shortname);
     )";
 
-    const QString GetInstruments = R"(
+    const QString getAllInstruments = R"(
         SELECT name,shortname
         FROM instruments;
     )";
