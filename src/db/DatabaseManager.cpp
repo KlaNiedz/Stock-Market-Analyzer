@@ -1,8 +1,10 @@
 #include "DatabaseManager.h"
 #include "DatabaseQueries.h"
+#include "Models.h"
 #include <QSqlQuery>
 #include <QSqlError>
 #include <QDebug>
+#include <optional>
 
 DatabaseManager::DatabaseManager(){
     m_db = QSqlDatabase::addDatabase("QSQLITE");
@@ -39,7 +41,13 @@ bool DatabaseManager::initTables() {
 
     QSqlQuery query;
     if (!query.exec(Queries::createInstrumentTable)) {
-        qDebug() << "Error while creating table: :"
+        qDebug() << "Error while creating instrument table: :"
+                 << query.lastError().text();
+        return false;
+    }
+
+    if (!query.exec(Queries::CreateQuoteTable)) {
+        qDebug() << "Error while creating quotes table: :"
                  << query.lastError().text();
         return false;
     }

@@ -1,6 +1,11 @@
 set(SOURCES
     DatabaseTests.cpp
     ../src/db/DatabaseManager.cpp
+    ModelsTests.cpp
+    ../src/DataService.h
+    ../src/DataService.cpp
+    ../src/api/FinnhubClientInterface.h
+    ../src/api/FinnhubClientMock.h
 )
 
 include(FetchContent)
@@ -11,13 +16,21 @@ FetchContent_Declare(
   GIT_TAG        v3.5.2
 )
 FetchContent_MakeAvailable(Catch2)
-add_executable(UnitTests ${SOURCES})
+add_executable(UnitTests ${SOURCES}
+  ModelsTests.cpp
+  DataServiceTests.cpp)
 target_link_libraries(UnitTests
     PRIVATE
         Catch2::Catch2WithMain
         Qt6::Sql
+        Qt6::Core  
+        Qt6::Network
+        Qt6::Test
 )
-target_include_directories(UnitTests PRIVATE ../src/db)
-
+target_include_directories(UnitTests PRIVATE 
+    ${CMAKE_CURRENT_SOURCE_DIR}/../src
+    ${CMAKE_CURRENT_SOURCE_DIR}/../src/api
+    ${CMAKE_CURRENT_SOURCE_DIR}/../src/db
+)
 include(Catch)
 catch_discover_tests(UnitTests)
