@@ -30,6 +30,7 @@ void FinnhubClient::sendRequest(const QString& endpoint,
       QJsonDocument document = QJsonDocument::fromJson(reply->readAll());
       onSuccess(document);
     } else {
+      qWarning() << "Failed to send request (client): " << reply->errorString();
       emit error(reply->errorString());
     }
     // 4. Cleanup
@@ -38,10 +39,13 @@ void FinnhubClient::sendRequest(const QString& endpoint,
 }
 
 void FinnhubClient::fetchQuote(const QString& symbol) {
+  qDebug() << "FetchQuote";
   QUrlQuery params;
   params.addQueryItem("symbol", symbol);
+  params.addQueryItem("token", apiKey);
 
   sendRequest("/quote", params, [this, symbol](const QJsonDocument& doc) {
+    qDebug() << "quoteReceived";
     emit quoteReceived(symbol, doc.object());
   });
 }
@@ -49,6 +53,7 @@ void FinnhubClient::fetchQuote(const QString& symbol) {
 void FinnhubClient::fetchNews(const QString& symbol) {
   QUrlQuery params;
   params.addQueryItem("symbol", symbol);
+  params.addQueryItem("token", apiKey);
 
   sendRequest("/company-news", params,
               [this, symbol](const QJsonDocument& doc) {

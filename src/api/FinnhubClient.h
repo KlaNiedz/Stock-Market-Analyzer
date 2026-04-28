@@ -10,12 +10,6 @@ class FinnhubClient : public FinnhubClientInterface {
         void fetchQuote(const QString& symbol) override;
         void fetchNews(const QString& symbol) override;
 
-
-    signals:
-        void quoteReceived(const QString& symbol, const QJsonObject& data);
-        void newsReceived(const QString& symbol, const QJsonArray& data);
-        void error(const QString& errorString);
-
     private:
         using Callback = std::function<void(const QJsonDocument&)>;
 
