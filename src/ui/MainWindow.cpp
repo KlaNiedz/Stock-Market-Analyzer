@@ -16,5 +16,5 @@ void MainWindow::setService(DataService* service){
 }
 
 void MainWindow::onQuoteReady(const Quote& quote){
-    m_label.setText(quote.symbol + " " + QString::number(quote.currentPrice));
+    m_label.setText(quote.symbol + " " + QString::number(quote.currentPrice, 'f', 2));
 }
