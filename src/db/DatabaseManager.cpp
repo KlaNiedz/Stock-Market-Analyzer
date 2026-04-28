@@ -80,3 +80,23 @@ bool DatabaseManager::addInstrument(const QString& name, const QString& shortnam
     qDebug() << "Instrument added successfully:" << shortname;
     return true;
 }
+
+bool DatabaseManager::saveQuote(const Quote& quote) {
+    QSqlQuery query;
+    query.prepare(Queries::InsertQuote);
+
+    query.bindValue(":symbol",     quote.symbol);
+    query.bindValue(":current",    quote.currentPrice);
+    query.bindValue(":change",     quote.change);
+    query.bindValue(":pct_change", quote.percentChange);
+    query.bindValue(":high",       quote.highPrice);
+    query.bindValue(":low",        quote.lowPrice);
+    query.bindValue(":open",       quote.openPrice);
+    query.bindValue(":prev_close", quote.previousClose);
+
+    if (!query.exec()) {
+        qCritical() << "saveQuote failed:" << query.lastError().text();
+        return false;
+    }
+    return true;
+}
