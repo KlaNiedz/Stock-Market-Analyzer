@@ -2,6 +2,11 @@
 
 
 #include "DatabaseManager.h"
+#include <QCoreApplication>
+
+
+int argc = 0;
+QCoreApplication app(argc, nullptr);
 
 TEST_CASE("DatabaseManager connection and setup", "[db]") {
     DatabaseManager db;

@@ -23,14 +23,18 @@ target_link_libraries(UnitTests
     PRIVATE
         Catch2::Catch2WithMain
         Qt6::Sql
-        Qt6::Core  
+        Qt6::Core
         Qt6::Network
         Qt6::Test
 )
-target_include_directories(UnitTests PRIVATE 
+target_include_directories(UnitTests PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/../src
     ${CMAKE_CURRENT_SOURCE_DIR}/../src/api
     ${CMAKE_CURRENT_SOURCE_DIR}/../src/db
 )
 include(Catch)
-catch_discover_tests(UnitTests)
+if(WIN32)
+    add_test(NAME UnitTests COMMAND UnitTests)
+else()
+    catch_discover_tests(UnitTests)
+endif()
