@@ -34,7 +34,7 @@ if(CLANG_TIDY_EXE)
     message(STATUS "Clang-tidy found and enabled")
 endif()
 
-# --- Sekcja: Formater (Clang-Format) ---
+# Formater (Clang-Format)
 find_program(CLANG_FORMAT_EXE NAMES "clang-format")
 if(CLANG_FORMAT_EXE)
     file(GLOB_RECURSE ALL_CXX_FILES 
