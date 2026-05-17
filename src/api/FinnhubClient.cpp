@@ -50,12 +50,12 @@ void FinnhubClient::fetchQuote(const QString& symbol) {
     });
 }
 
-void FinnhubClient::fetchNews(const QString& symbol) {
+void FinnhubClient::fetchCompanyNews(const QString& symbol) {
     QUrlQuery params;
     params.addQueryItem("symbol", symbol);
     params.addQueryItem("token", apiKey);
 
     sendRequest("/company-news", params, [this, symbol](const QJsonDocument& doc) {
-        emit newsReceived(symbol, doc.array());
+        emit comapanyNewsReceived(symbol, doc.array());
     });
 }

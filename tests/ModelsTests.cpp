@@ -50,7 +50,7 @@ TEST_CASE("Quote::fromJson doesn't change symbol", "[quote]") {
     REQUIRE(Quote::fromJson("", obj).symbol == "");
 }
 
-TEST_CASE("StockNews::fromJson parses correctly JSON", "[news]") {
+TEST_CASE("CompanyNews::fromJson parses correctly JSON", "[news]") {
     QJsonObject obj;
     obj["category"] = "company";
     obj["headline"] =
@@ -64,7 +64,7 @@ TEST_CASE("StockNews::fromJson parses correctly JSON", "[news]") {
     obj["summary"] = "Apple stock reached...";
     obj["datetime"] = 1750457213;
 
-    StockNews n = StockNews::fromJson(obj);
+    CompanyNews n = CompanyNews::fromJson(obj);
 
     REQUIRE(n.category == "company");
     REQUIRE(n.headline ==
@@ -78,10 +78,10 @@ TEST_CASE("StockNews::fromJson parses correctly JSON", "[news]") {
     REQUIRE(n.datetime == 1750457213);
 }
 
-TEST_CASE("StockNews::fromJson deals with empty fields", "[news]") {
+TEST_CASE("CompanyNews::fromJson deals with empty fields", "[news]") {
     QJsonObject obj;  // empty
 
-    StockNews n = StockNews::fromJson(obj);
+    CompanyNews n = CompanyNews::fromJson(obj);
 
     REQUIRE(n.category == "");
     REQUIRE(n.headline == "");

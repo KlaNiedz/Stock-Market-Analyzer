@@ -58,6 +58,11 @@ class DatabaseManagerMock : public DatabaseManagerInterface {
         return savedQuotes.empty();
     }
 
+    bool saveCompanyNews(const CompanyNews& /*companyNews*/) override {
+        // TO DO
+        return true;
+    }
+
    private:
     QSqlDatabase m_db;
 };

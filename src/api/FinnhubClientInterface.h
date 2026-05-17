@@ -9,10 +9,10 @@ class FinnhubClientInterface : public QObject {
     virtual ~FinnhubClientInterface() = default;
 
     virtual void fetchQuote(const QString& symbol) = 0;
-    virtual void fetchNews(const QString& symbol) = 0;
+    virtual void fetchCompanyNews(const QString& symbol) = 0;
 
    signals:
     void quoteReceived(const QString& symbol, const QJsonObject& data);
-    void newsReceived(const QString& symbol, const QJsonArray& data);
+    void comapanyNewsReceived(const QString& symbol, const QJsonArray& data);
     void error(const QString& errorString);
 };

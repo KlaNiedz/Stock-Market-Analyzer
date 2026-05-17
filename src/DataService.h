@@ -11,14 +11,16 @@ class DataService : public QObject {
                 QObject* parent = nullptr);
 
     void fetchAndSaveQuote(const QString& symbol);
+    void fetchAndSaveCompanyNews(const QString& symbol);
 
    signals:
     void quoteReady(const Quote& quote);
+    void companyNewsReady(const CompanyNews& companyNews);
     void fetchError(const QString& error);
 
    private:
     void onQuoteReceived(const QString& symbol, const QJsonObject& json);
-    void onNewsReceived(const QString& symbol, const QJsonObject& json);
+    void onComapnyNewsReceived(const QString& symbol, const QJsonObject& json);
     void onError(const QString& error);
 
     DatabaseManagerInterface* db_manager;

@@ -30,19 +30,21 @@ struct Quote {
     }
 };
 
-struct StockNews {
+struct CompanyNews {
     QString category;
     QString headline;
     QString url;
+    QString related;
     QString source;
     QString summary;
     long long datetime;  // unix timestamp
 
-    static StockNews fromJson(const QJsonObject& obj) {
-        StockNews n;
+    static CompanyNews fromJson(const QJsonObject& obj) {
+        CompanyNews n;
         n.category = obj["category"].toString();
         n.headline = obj["headline"].toString();
         n.url = obj["url"].toString();
+        n.related = obj["related"].toString();
         n.source = obj["source"].toString();
         n.summary = obj["summary"].toString();
         n.datetime = obj["datetime"].toInteger();

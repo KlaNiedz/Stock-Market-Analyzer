@@ -9,7 +9,7 @@ class FinnhubClient : public FinnhubClientInterface {
    public:
     explicit FinnhubClient(const QString& apiKey, QObject* parent = nullptr);
     void fetchQuote(const QString& symbol) override;
-    void fetchNews(const QString& symbol) override;
+    void fetchCompanyNews(const QString& symbol) override;
 
    private:
     using Callback = std::function<void(const QJsonDocument&)>;

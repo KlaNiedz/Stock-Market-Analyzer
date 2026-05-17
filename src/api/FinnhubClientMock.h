@@ -16,15 +16,15 @@ class FinnhubClientMock : public FinnhubClientInterface {
     virtual void fetchQuote(const QString& symbol) override {
         fetchQuoteSymbols.append(symbol);
     };
-    virtual void fetchNews(const QString& symbol) override {
+    virtual void fetchCompanyNews(const QString& symbol) override {
         fetchNewsSymbols.append(symbol);
     };
 
     void simulateQuoteResponse(const QString& symbol, const QJsonObject& data) {
         emit quoteReceived(symbol, data);
     };
-    void newsReceived(const QString& symbol, const QJsonArray& data) {
-        emit newsReceived(symbol, data);
+    void comapanyNewsReceived(const QString& symbol, const QJsonArray& data) {
+        emit comapanyNewsReceived(symbol, data);
     };
     void simulateError(const QString& errorString) {
         emit error(errorString);

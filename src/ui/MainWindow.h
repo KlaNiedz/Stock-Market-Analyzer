@@ -15,6 +15,7 @@ class MainWindow : public QMainWindow {
 
    private:
     void onQuoteReady(const Quote& quote);
+    void onCompanyNewsReady(const CompanyNews& comapnyNews);
 
     DataService* data_service;
 };

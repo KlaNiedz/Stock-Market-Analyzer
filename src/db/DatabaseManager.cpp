@@ -100,3 +100,8 @@ bool DatabaseManager::saveQuote(const Quote& quote) {
     }
     return true;
 }
+
+bool DatabaseManager::saveCompanyNews([[maybe_unused]] const CompanyNews& companyNews) {
+    //  TO DO
+    return true;
+}

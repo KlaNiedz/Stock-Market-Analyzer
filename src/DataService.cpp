@@ -30,8 +30,18 @@ void DataService::onError(const QString& error) {
     emit fetchError(error);
 }
 
-// void DataService::onNewsReceived(const QString& symbol, const QJsonObject&
-// json){
-//     Quote quote = Quote::fromJson(symbol, json);
-//     db_manager->saveNews(quote);
-// }
+void DataService::fetchAndSaveCompanyNews(const QString& symbol) {
+    finnhub_client->fetchCompanyNews(symbol);
+}
+
+void DataService::onComapnyNewsReceived(const QString& symbol, const QJsonObject& json) {
+    qDebug() << "onNewsReceived";
+    CompanyNews companyNews = CompanyNews::fromJson(json);
+
+    if (!db_manager->saveCompanyNews(companyNews)) {
+        qWarning() << "Failed to save stock news for: " << symbol;
+        emit fetchError("Failed to save stock news for: " + symbol);
+        return;
+    }
+    emit companyNewsReady(companyNews);
+}

@@ -13,4 +13,5 @@ class DatabaseManagerInterface {
     virtual bool isOpen() const = 0;
     virtual bool initTables() = 0;
     virtual bool addInstrument(const QString& name, const QString& shortcut) = 0;
+    virtual bool saveCompanyNews(const CompanyNews& companyNews) = 0;
 };

@@ -19,6 +19,7 @@ class DatabaseManager : public DatabaseManagerInterface {
     bool initTables() override;
     bool addInstrument(const QString& name, const QString& shortcut) override;
     bool saveQuote(const Quote& quote) override;
+    bool saveCompanyNews(const CompanyNews& companyNews) override;
 
    private:
     QSqlDatabase m_db;
