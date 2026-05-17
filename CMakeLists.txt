@@ -12,6 +12,12 @@ find_package(Qt6 REQUIRED COMPONENTS Core Widgets Charts Sql Network Test)
 
 qt_standard_project_setup()
 
+if(NOT MSVC)
+    add_compile_options(-Wall -Wextra -Werror -Wpedantic)
+else()
+    add_compile_options(/W4 /WX)
+endif()
+
 add_subdirectory(lib)
 add_subdirectory(src)
 add_subdirectory(tests)
@@ -20,3 +26,35 @@ target_include_directories(StockMarketAnalyzer PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${CMAKE_CURRENT_SOURCE_DIR}/src 
 )
+
+# Linter (Clang-Tidy)
+find_program(CLANG_TIDY_EXE NAMES "clang-tidy")
+if(CLANG_TIDY_EXE)
+    set(CMAKE_CXX_CLANG_TIDY ${CLANG_TIDY_EXE};-config=;--warnings-as-errors=*)
+    message(STATUS "Clang-tidy found and enabled")
+endif()
+
+# --- Sekcja: Formater (Clang-Format) ---
+find_program(CLANG_FORMAT_EXE NAMES "clang-format")
+if(CLANG_FORMAT_EXE)
+    file(GLOB_RECURSE ALL_CXX_FILES 
+        src/*.cpp src/*.h 
+        tests/*.cpp tests/*.h 
+        lib/*.cpp lib/*.h)
+    add_custom_target(format
+        COMMAND ${CLANG_FORMAT_EXE} -i -style=file ${ALL_CXX_FILES}
+        COMMENT "Formatting code with clang-format..."
+    )
+endif()
+
+# Dokumentacja (Doxygen)
+find_package(Doxygen)
+if(DOXYGEN_FOUND)
+    set(DOXYGEN_GENERATE_HTML YES)
+    set(DOXYGEN_BUILTIN_STL_SUPPORT YES)
+    doxygen_add_docs(docs 
+        ${CMAKE_CURRENT_SOURCE_DIR}/src 
+        ${CMAKE_CURRENT_SOURCE_DIR}/lib
+        COMMENT "Generating API documentation..."
+    )
+endif()

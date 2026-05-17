@@ -1,0 +1,9 @@
+{
+  "name": "stock-market-analyzer",
+  "version-string": "1.0.0",
+  "dependencies": [
+    "qt6-base",
+    "qt6-charts",
+    "catch2"
+  ]
+}

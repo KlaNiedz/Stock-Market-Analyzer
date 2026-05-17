@@ -2,14 +2,14 @@
 #ifndef DATABASEMANAGER_H
 #define DATABASEMANAGER_H
 
-#include "DatabaseManagerInterface.h"
-
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QString>
 
+#include "DatabaseManagerInterface.h"
+
 class DatabaseManager : public DatabaseManagerInterface {
-    public:
+   public:
     DatabaseManager();
     ~DatabaseManager();
 
@@ -20,7 +20,7 @@ class DatabaseManager : public DatabaseManagerInterface {
     bool addInstrument(const QString& name, const QString& shortcut) override;
     bool saveQuote(const Quote& quote) override;
 
-    private:
+   private:
     QSqlDatabase m_db;
 };
 #endif

@@ -19,6 +19,7 @@
 - **Qt 6 SDK** (including Network and Sql modules)
 - **CMake** (3.16 or higher)
 - **C++ Compiler** (GCC, Clang, or MSVC)
+- **Additional tools** `clang-format`, `clang-tidy`, `doxygen`.
 
 ## Installation and Building
 1. Clone the repository
@@ -28,16 +29,17 @@
     ```
 2. Build the projekt
     ```bash
-    mkdir build
-    cd build 
-    cmake ..
-    make
+    just build
     ```
 3. Run the application
     ```bash
-    ./src/StockMarketAnalyzer
+    just run
     ```
-
+### Other useful commands
+- `just test` - Runs unit tests (Catch2)
+- `just lint` - Runs static analysis (Clang-Tidy)
+- `just format` - Auto-formats code (Clang-Format)
+- `just docs` - Generates API documentation (Doxygen)
 ## Project Structure
 
 - `api/` - FinnHub API client (`FinnhubClient`) with `FinnhubClientInterface` for dependency injection. Handles async HTTP requests via `QNetworkAccessManager`.

@@ -7,56 +7,55 @@
 #include <QUrlQuery>
 
 FinnhubClient::FinnhubClient(const QString& key, QObject* parent)
-    : FinnhubClientInterface(parent), apiKey(key), manager(new QNetworkAccessManager(this)) {}
-
-QNetworkRequest FinnhubClient::buildRequest(const QString& endpoint,
-                                            const QUrlQuery& params) {
-  QUrl url(ROOT_URL + endpoint);
-  url.setQuery(params);
-  QNetworkRequest request(url);
-  return request;
+    : FinnhubClientInterface(parent), manager(new QNetworkAccessManager(this)), apiKey(key) {
 }
 
-void FinnhubClient::sendRequest(const QString& endpoint,
-                                const QUrlQuery& params, Callback onSuccess) {
-  // 1. Initiate Request
-  QNetworkReply* reply = manager->get(buildRequest(endpoint, params));
+QNetworkRequest FinnhubClient::buildRequest(const QString& endpoint, const QUrlQuery& params) {
+    QUrl url(ROOT_URL + endpoint);
+    url.setQuery(params);
+    QNetworkRequest request(url);
+    return request;
+}
 
-  // 2. Connect finished signal
-  connect(reply, &QNetworkReply::finished, this, [this, reply, onSuccess]() {
-    // when repsone comes
-    if (reply->error() == QNetworkReply::NoError) {
-      // 3. Read Data
-      QJsonDocument document = QJsonDocument::fromJson(reply->readAll());
-      onSuccess(document);
-    } else {
-      qWarning() << "Failed to send request (client): " << reply->errorString();
-      emit error(reply->errorString());
-    }
-    // 4. Cleanup
-    reply->deleteLater();
-  });
+void FinnhubClient::sendRequest(const QString& endpoint, const QUrlQuery& params,
+                                Callback onSuccess) {
+    // 1. Initiate Request
+    QNetworkReply* reply = manager->get(buildRequest(endpoint, params));
+
+    // 2. Connect finished signal
+    connect(reply, &QNetworkReply::finished, this, [this, reply, onSuccess]() {
+        // when repsone comes
+        if (reply->error() == QNetworkReply::NoError) {
+            // 3. Read Data
+            QJsonDocument document = QJsonDocument::fromJson(reply->readAll());
+            onSuccess(document);
+        } else {
+            qWarning() << "Failed to send request (client): " << reply->errorString();
+            emit error(reply->errorString());
+        }
+        // 4. Cleanup
+        reply->deleteLater();
+    });
 }
 
 void FinnhubClient::fetchQuote(const QString& symbol) {
-  qDebug() << "FetchQuote";
-  QUrlQuery params;
-  params.addQueryItem("symbol", symbol);
-  params.addQueryItem("token", apiKey);
+    qDebug() << "FetchQuote";
+    QUrlQuery params;
+    params.addQueryItem("symbol", symbol);
+    params.addQueryItem("token", apiKey);
 
-  sendRequest("/quote", params, [this, symbol](const QJsonDocument& doc) {
-    qDebug() << "quoteReceived";
-    emit quoteReceived(symbol, doc.object());
-  });
+    sendRequest("/quote", params, [this, symbol](const QJsonDocument& doc) {
+        qDebug() << "quoteReceived";
+        emit quoteReceived(symbol, doc.object());
+    });
 }
 
 void FinnhubClient::fetchNews(const QString& symbol) {
-  QUrlQuery params;
-  params.addQueryItem("symbol", symbol);
-  params.addQueryItem("token", apiKey);
+    QUrlQuery params;
+    params.addQueryItem("symbol", symbol);
+    params.addQueryItem("token", apiKey);
 
-  sendRequest("/company-news", params,
-              [this, symbol](const QJsonDocument& doc) {
-                emit newsReceived(symbol, doc.array());
-              });
+    sendRequest("/company-news", params, [this, symbol](const QJsonDocument& doc) {
+        emit newsReceived(symbol, doc.array());
+    });
 }

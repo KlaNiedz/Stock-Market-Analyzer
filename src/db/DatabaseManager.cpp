@@ -1,35 +1,37 @@
 #include "DatabaseManager.h"
-#include "DatabaseQueries.h"
-#include "Models.h"
-#include <QSqlQuery>
-#include <QSqlError>
+
 #include <QDebug>
+#include <QSqlError>
+#include <QSqlQuery>
 #include <optional>
 
-DatabaseManager::DatabaseManager(){
+#include "DatabaseQueries.h"
+#include "Models.h"
+
+DatabaseManager::DatabaseManager() {
     m_db = QSqlDatabase::addDatabase("QSQLITE");
 }
-DatabaseManager::~DatabaseManager(){
+DatabaseManager::~DatabaseManager() {
     closeConnection();
 }
-bool DatabaseManager::openConnection(const QString& dbname){
+bool DatabaseManager::openConnection(const QString& dbname) {
     m_db.setDatabaseName(dbname);
 
-    if(!m_db.open()){ // open() - sprawdzam stan: czy uda sie polaczyc
-        qDebug() << "Error with connecting to DB: "<< m_db.lastError().text();
+    if (!m_db.open()) {  // open() - sprawdzam stan: czy uda sie polaczyc
+        qDebug() << "Error with connecting to DB: " << m_db.lastError().text();
         return false;
     }
-    qDebug() << "Connected to DB: "<< dbname;
+    qDebug() << "Connected to DB: " << dbname;
     return true;
 }
 
-void DatabaseManager::closeConnection(){
-    if(m_db.isOpen()){ // sprawdzam czy jestesmy polaczeni
+void DatabaseManager::closeConnection() {
+    if (m_db.isOpen()) {  // sprawdzam czy jestesmy polaczeni
         m_db.close();
     }
 }
 
-bool DatabaseManager::isOpen() const{
+bool DatabaseManager::isOpen() const {
     return m_db.isOpen();
 }
 
@@ -41,14 +43,12 @@ bool DatabaseManager::initTables() {
 
     QSqlQuery query;
     if (!query.exec(Queries::createInstrumentTable)) {
-        qDebug() << "Error while creating instrument table: :"
-                 << query.lastError().text();
+        qDebug() << "Error while creating instrument table: :" << query.lastError().text();
         return false;
     }
 
     if (!query.exec(Queries::CreateQuoteTable)) {
-        qDebug() << "Error while creating quotes table: :"
-                 << query.lastError().text();
+        qDebug() << "Error while creating quotes table: :" << query.lastError().text();
         return false;
     }
 
@@ -57,7 +57,7 @@ bool DatabaseManager::initTables() {
 }
 
 bool DatabaseManager::addInstrument(const QString& name, const QString& shortname) {
-    if(name.trimmed().isEmpty() || shortname.trimmed().isEmpty()){
+    if (name.trimmed().isEmpty() || shortname.trimmed().isEmpty()) {
         qWarning() << "Cannot add instrument: Name or shortname is empty.";
         return false;
     }
@@ -85,13 +85,13 @@ bool DatabaseManager::saveQuote(const Quote& quote) {
     QSqlQuery query;
     query.prepare(Queries::InsertQuote);
 
-    query.bindValue(":symbol",     quote.symbol);
-    query.bindValue(":current",    quote.currentPrice);
-    query.bindValue(":change",     quote.change);
+    query.bindValue(":symbol", quote.symbol);
+    query.bindValue(":current", quote.currentPrice);
+    query.bindValue(":change", quote.change);
     query.bindValue(":pct_change", quote.percentChange);
-    query.bindValue(":high",       quote.highPrice);
-    query.bindValue(":low",        quote.lowPrice);
-    query.bindValue(":open",       quote.openPrice);
+    query.bindValue(":high", quote.highPrice);
+    query.bindValue(":low", quote.lowPrice);
+    query.bindValue(":open", quote.openPrice);
     query.bindValue(":prev_close", quote.previousClose);
 
     if (!query.exec()) {

@@ -1,9 +1,7 @@
+#include <QCoreApplication>
 #include <catch2/catch_test_macros.hpp>
 
-
 #include "DatabaseManager.h"
-#include <QCoreApplication>
-
 
 int argc = 0;
 QCoreApplication app(argc, nullptr);
@@ -58,28 +56,28 @@ TEST_CASE("Instrument operations", "[db]") {
     }
 }
 TEST_CASE("Basic close connection", "[debug]") {
-  DatabaseManager db;
-  db.openConnection(":memory:");
-  db.closeConnection();
-  CHECK(db.isOpen() == false);
+    DatabaseManager db;
+    db.openConnection(":memory:");
+    db.closeConnection();
+    CHECK(db.isOpen() == false);
 }
 
 TEST_CASE("DatabaseManager saves Quote", "[database]") {
-  DatabaseManager db;
-  db.openConnection(":memory:");
-  db.initTables();
+    DatabaseManager db;
+    db.openConnection(":memory:");
+    db.initTables();
 
-  Quote q;
-  q.symbol = "AAPL";
-  q.currentPrice = 271.06;
-  q.change = -2.37;
-  q.percentChange = -0.8668;
-  q.highPrice = 273.06;
-  q.lowPrice = 269.65;
-  q.openPrice = 272.755;
-  q.previousClose = 273.43;
+    Quote q;
+    q.symbol = "AAPL";
+    q.currentPrice = 271.06;
+    q.change = -2.37;
+    q.percentChange = -0.8668;
+    q.highPrice = 273.06;
+    q.lowPrice = 269.65;
+    q.openPrice = 272.755;
+    q.previousClose = 273.43;
 
-  bool result = db.saveQuote(q);
+    bool result = db.saveQuote(q);
 
-  REQUIRE(result == true);
+    REQUIRE(result == true);
 }
