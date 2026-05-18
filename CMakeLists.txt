@@ -8,7 +8,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 set(CMAKE_AUTORCC ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Core Widgets Charts Sql Network Test)
+find_package(Qt6 REQUIRED COMPONENTS Core Widgets Charts Sql Network WebSockets Test)
 
 qt_standard_project_setup()
 

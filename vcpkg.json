@@ -4,6 +4,7 @@
   "dependencies": [
     "qt6-base",
     "qt6-charts",
+    "qtwebsockets",
     "catch2"
   ]
 }

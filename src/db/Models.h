@@ -55,7 +55,7 @@ struct CompanyNews {
 struct HistoricalData{
     // TO DO
 
-    static HistoricalData fromJson(const QString& symbol, const QJsonObject& obj) {
+    static HistoricalData fromJson([[maybe_unused]] const QString& symbol,[[maybe_unused]] const QJsonObject& obj) {
         HistoricalData h;
         // TO DO
         return h;

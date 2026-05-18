@@ -1,4 +1,5 @@
 #include "DataService.h"
+#include <QJsonArray>
 
 DataService::DataService(DatabaseManagerInterface* db, FinnhubClientInterface* client,
                          QObject* parent)
@@ -38,16 +39,18 @@ void DataService::fetchAndSaveCompanyNews(const QString& symbol) {
     finnhub_client->fetchCompanyNews(symbol);
 }
 
-void DataService::onComapnyNewsReceived(const QString& symbol, const QJsonObject& json) {
+void DataService::onComapnyNewsReceived(const QString& symbol, const QJsonArray& json) {
     qDebug() << "onNewsReceived";
-    CompanyNews companyNews = CompanyNews::fromJson(json);
-
-    if (!db_manager->saveCompanyNews(companyNews)) {
-        qWarning() << "Failed to save stock news for: " << symbol;
-        emit fetchError("Failed to save stock news for: " + symbol);
-        return;
+    int count = std::min(10, static_cast<int>(json.size()));
+    for (int i = 0; i < count; ++i) {
+        CompanyNews companyNews = CompanyNews::fromJson(json[i].toObject());
+        if (!db_manager->saveCompanyNews(companyNews)) {
+            qWarning() << "Failed to save stock news for: " << symbol;
+            emit fetchError("Failed to save stock news for: " + symbol);
+            return;
+        }
+        emit companyNewsReady(companyNews);
     }
-    emit companyNewsReady(companyNews);
 }
 
 void DataService::fetchAndSaveHistoricalData(const QString& symbol) {

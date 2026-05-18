@@ -6,6 +6,7 @@ set(SOURCES
     ../src/DataService.cpp
     ../src/api/FinnhubClientInterface.h
     ../src/api/FinnhubClientMock.h
+    ../src/api/YahooFinanceClientInterface.h
 )
 
 include(FetchContent)

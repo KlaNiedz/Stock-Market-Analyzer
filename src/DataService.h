@@ -23,7 +23,7 @@ class DataService : public QObject {
 
    private:
     void onQuoteReceived(const QString& symbol, const QJsonObject& json);
-    void onComapnyNewsReceived(const QString& symbol, const QJsonObject& json);
+    void onComapnyNewsReceived(const QString& symbol, const QJsonArray& json);
     void onHistoricalDataReceived(const QString& symbol, const QJsonObject& json);
     void onError(const QString& error);
 
