@@ -52,4 +52,14 @@ struct CompanyNews {
     }
 };
 
+struct HistoricalData{
+    // TO DO
+
+    static HistoricalData fromJson(const QString& symbol, const QJsonObject& obj) {
+        HistoricalData h;
+        // TO DO
+        return h;
+    }
+};
+
 #endif

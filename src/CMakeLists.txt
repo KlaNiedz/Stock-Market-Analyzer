@@ -11,6 +11,10 @@ set(SOURCES
     api/FinnhubClient.h
     api/FinnhubClient.cpp
     api/FinnhubClientMock.h
+    api/YahooFinanceClientInterface.h
+    api/YahooFinanceClient.h
+    api/YahooFinanceClient.cpp
+    api/YahooFinanceClientMock.h
     DataService.h
     DataService.cpp
     )

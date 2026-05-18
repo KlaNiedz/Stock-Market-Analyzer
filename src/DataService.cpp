@@ -5,6 +5,10 @@ DataService::DataService(DatabaseManagerInterface* db, FinnhubClientInterface* c
     : QObject(parent), db_manager(db), finnhub_client(client) {
     connect(finnhub_client, &FinnhubClientInterface::quoteReceived, this,
             &DataService::onQuoteReceived);
+    connect(finnhub_client, &FinnhubClientInterface::comapanyNewsReceived, this,
+            &DataService::onComapnyNewsReceived);
+    connect(yahoo_finance_client, &YahooFinanceClientInterface::historicalDataReceived, this,
+            &DataService::onHistoricalDataReceived);
 
     connect(finnhub_client, &FinnhubClientInterface::error, this, &DataService::fetchError);
 }
@@ -44,4 +48,20 @@ void DataService::onComapnyNewsReceived(const QString& symbol, const QJsonObject
         return;
     }
     emit companyNewsReady(companyNews);
+}
+
+void DataService::fetchAndSaveHistoricalData(const QString& symbol) {
+    yahoo_finance_client->fetchHistoricalData(symbol);
+}
+
+void DataService::onHistoricalDataReceived(const QString& symbol, const QJsonObject& json) {
+    qDebug() << "onHistoricalDataReceived";
+    HistoricalData hdata = HistoricalData::fromJson(symbol, json);
+
+    if (!db_manager->saveHistoricalData(hdata)) {
+        qWarning() << "Failed to save historical data for: " << symbol;
+        emit fetchError("Failed to save historical data for: " + symbol);
+        return;
+    }
+    emit historicalDataReady(hdata);
 }

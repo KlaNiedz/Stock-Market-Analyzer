@@ -105,3 +105,8 @@ bool DatabaseManager::saveCompanyNews([[maybe_unused]] const CompanyNews& compan
     //  TO DO
     return true;
 }
+
+bool DatabaseManager::saveHistoricalData([[maybe_unused]] const HistoricalData& historicalData) {
+    //  TO DO
+    return true;
+}

@@ -20,6 +20,7 @@ class DatabaseManager : public DatabaseManagerInterface {
     bool addInstrument(const QString& name, const QString& shortcut) override;
     bool saveQuote(const Quote& quote) override;
     bool saveCompanyNews(const CompanyNews& companyNews) override;
+    bool saveHistoricalData(const HistoricalData& historicalData) override;
 
    private:
     QSqlDatabase m_db;
