@@ -1,4 +1,5 @@
 #include "DataService.h"
+
 #include <QJsonArray>
 
 DataService::DataService(DatabaseManagerInterface* db, FinnhubClientInterface* client,
@@ -10,6 +11,8 @@ DataService::DataService(DatabaseManagerInterface* db, FinnhubClientInterface* c
             &DataService::onComapnyNewsReceived);
     connect(yahoo_finance_client, &YahooFinanceClientInterface::historicalDataReceived, this,
             &DataService::onHistoricalDataReceived);
+    connect(finnhub_websocket_client, &FinnhubWebSocketClientInterface::messageReceived, this,
+            &DataService::onMessageReceived);
 
     connect(finnhub_client, &FinnhubClientInterface::error, this, &DataService::fetchError);
 }
@@ -67,4 +70,16 @@ void DataService::onHistoricalDataReceived(const QString& symbol, const QJsonObj
         return;
     }
     emit historicalDataReady(hdata);
+}
+
+void DataService::onMessageReceived(const QString& symbol, double price, long long timestamp) {
+    qDebug() << "onQuoteReceived";
+    CurrentPrice current_price = CurrentPrice::fromJson(symbol, price, timestamp);
+
+    if (!db_manager->saveCurrentPrice(current_price)) {
+        qWarning() << "Failed to save current price for: " << symbol;
+        emit fetchError("Failed to save current price for: " + symbol);
+        return;
+    }
+    emit currentPriceReady(current_price);
 }

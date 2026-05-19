@@ -7,7 +7,8 @@ class YahooFinanceClientMock : public YahooFinanceClientInterface {
     Q_OBJECT
 
    public:
-    explicit YahooFinanceClientMock(QObject* parent = nullptr) : YahooFinanceClientInterface(parent) {
+    explicit YahooFinanceClientMock(QObject* parent = nullptr)
+        : YahooFinanceClientInterface(parent) {
     }
 
     QStringList fetchHistoricalDataSymbols;

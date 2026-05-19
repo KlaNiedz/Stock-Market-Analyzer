@@ -110,3 +110,8 @@ bool DatabaseManager::saveHistoricalData([[maybe_unused]] const HistoricalData& 
     //  TO DO
     return true;
 }
+
+bool DatabaseManager::saveCurrentPrice([[maybe_unused]] const CurrentPrice& currentPrice) {
+    // TO DO
+    return true;
+}

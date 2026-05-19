@@ -52,13 +52,24 @@ struct CompanyNews {
     }
 };
 
-struct HistoricalData{
+struct HistoricalData {
     // TO DO
 
-    static HistoricalData fromJson([[maybe_unused]] const QString& symbol,[[maybe_unused]] const QJsonObject& obj) {
+    static HistoricalData fromJson([[maybe_unused]] const QString& symbol,
+                                   [[maybe_unused]] const QJsonObject& obj) {
         HistoricalData h;
         // TO DO
         return h;
+    }
+};
+
+struct CurrentPrice {
+    static CurrentPrice fromJson([[maybe_unused]] const QString& symbol,
+                                 [[maybe_unused]] double price,
+                                 [[maybe_unused]] long long timestamp) {
+        CurrentPrice cp;
+        // TO DO
+        return cp;
     }
 };
 

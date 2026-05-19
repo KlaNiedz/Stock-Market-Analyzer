@@ -15,5 +15,5 @@ class DatabaseManagerInterface {
     virtual bool addInstrument(const QString& name, const QString& shortcut) = 0;
     virtual bool saveCompanyNews(const CompanyNews& companyNews) = 0;
     virtual bool saveHistoricalData(const HistoricalData& historicalData) = 0;
-
+    virtual bool saveCurrentPrice(const CurrentPrice& currentPrice) = 0;
 };

@@ -21,6 +21,7 @@ class DatabaseManager : public DatabaseManagerInterface {
     bool saveQuote(const Quote& quote) override;
     bool saveCompanyNews(const CompanyNews& companyNews) override;
     bool saveHistoricalData(const HistoricalData& historicalData) override;
+    bool saveCurrentPrice(const CurrentPrice& currentPrice) override;
 
    private:
     QSqlDatabase m_db;

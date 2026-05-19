@@ -15,6 +15,10 @@ set(SOURCES
     api/YahooFinanceClient.h
     api/YahooFinanceClient.cpp
     api/YahooFinanceClientMock.h
+    api/FinnhubWebSocketClientInterface.h
+    api/FinnhubWebSocketClient.h
+    api/FinnhubWebSocketClient.cpp
+    api/FinnhubWebSocketClientMock.h
     DataService.h
     DataService.cpp
     )
@@ -27,6 +31,7 @@ target_link_libraries(StockMarketAnalyzer PRIVATE
     Qt6::Charts
     Qt6::Sql
     Qt6::Network
+    Qt6::WebSockets
 )
 
 target_include_directories(StockMarketAnalyzer PRIVATE 

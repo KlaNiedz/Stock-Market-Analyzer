@@ -7,6 +7,8 @@ set(SOURCES
     ../src/api/FinnhubClientInterface.h
     ../src/api/FinnhubClientMock.h
     ../src/api/YahooFinanceClientInterface.h
+    ../src/api/FinnhubWebSocketClientInterface.h
+    ../src/api/FinnhubWebSocketClientMock.h
 )
 
 include(FetchContent)
@@ -27,6 +29,7 @@ target_link_libraries(UnitTests
         Qt6::Core
         Qt6::Network
         Qt6::Test
+        Qt6::WebSockets
 )
 target_include_directories(UnitTests PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/../src

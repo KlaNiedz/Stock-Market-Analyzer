@@ -1,10 +1,14 @@
 #include "YahooFinanceClient.h"
+
 #include <QNetworkReply>
 #include <QUrlQuery>
 
-YahooFinanceClient::YahooFinanceClient(QObject* parent) : YahooFinanceClientInterface(parent), manager(new QNetworkAccessManager(this)){}
+YahooFinanceClient::YahooFinanceClient(QObject* parent)
+    : YahooFinanceClientInterface(parent), manager(new QNetworkAccessManager(this)) {
+}
 
-QNetworkRequest YahooFinanceClient::buildRequest(const QString& ticker, const QDateTime& start, const QDateTime& end, const QString& interval){
+QNetworkRequest YahooFinanceClient::buildRequest(const QString& ticker, const QDateTime& start,
+                                                 const QDateTime& end, const QString& interval) {
     QUrl url(ROOT_URL + normalizeTicker(ticker));
 
     long long p1 = start.toSecsSinceEpoch();
@@ -21,12 +25,13 @@ QNetworkRequest YahooFinanceClient::buildRequest(const QString& ticker, const QD
 
 QString YahooFinanceClient::normalizeTicker(const QString& rawTicker) {
     if (!rawTicker.contains("-")) {
-        return rawTicker.toUpper() + "-USD"; 
+        return rawTicker.toUpper() + "-USD";
     }
     return rawTicker.toUpper();
 }
 
-void YahooFinanceClient::fetchHistoricalData(const QString& ticker, const QDateTime& start, const QDateTime& end, const QString& interval){
+void YahooFinanceClient::fetchHistoricalData(const QString& ticker, const QDateTime& start,
+                                             const QDateTime& end, const QString& interval) {
     // 1. Initiate Request
     QNetworkReply* reply = manager->get(buildRequest(ticker, start, end, interval));
 
@@ -45,4 +50,3 @@ void YahooFinanceClient::fetchHistoricalData(const QString& ticker, const QDateT
         reply->deleteLater();
     });
 }
-
