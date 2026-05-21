@@ -2,6 +2,8 @@
 
 #include "DataService.h"
 #include "api/FinnhubClient.h"
+#include "api/FinnhubWebSocketClient.h"
+#include "api/YahooFinanceClient.h"
 #include "db/DatabaseManager.h"
 #include "ui/MainWindow.h"
 
@@ -21,7 +23,10 @@ int main(int argc, char* argv[]) {
     MainWindow window;
 
     FinnhubClient* finnhubClient = new FinnhubClient(API_KEY, &window);
-    DataService* dataService = new DataService(&dbManager, finnhubClient, &window);
+    FinnhubWebSocketClient* finnhubWebSocketClient = new FinnhubWebSocketClient(API_KEY, &window);
+    YahooFinanceClient* yahooFinanceClient = new YahooFinanceClient(&window);
+    DataService* dataService = new DataService(&dbManager, finnhubClient, yahooFinanceClient,
+                                               finnhubWebSocketClient, &window);
     window.setService(dataService);
 
     window.show();

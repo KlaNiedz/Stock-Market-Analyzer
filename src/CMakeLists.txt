@@ -21,9 +21,13 @@ set(SOURCES
     api/FinnhubWebSocketClientMock.h
     DataService.h
     DataService.cpp
+    IndicatorsCalculator.h
+    IndicatorsCalculator.cpp
     )
 
 add_executable(StockMarketAnalyzer ${SOURCES})
+
+find_package(Boost REQUIRED)
 
 target_link_libraries(StockMarketAnalyzer PRIVATE
     Qt6::Core
@@ -32,6 +36,7 @@ target_link_libraries(StockMarketAnalyzer PRIVATE
     Qt6::Sql
     Qt6::Network
     Qt6::WebSockets
+    Boost::boost
 )
 
 target_include_directories(StockMarketAnalyzer PRIVATE 

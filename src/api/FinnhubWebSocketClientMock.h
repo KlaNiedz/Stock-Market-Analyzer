@@ -26,8 +26,9 @@ class FinnhubWebSocketClientMock : public FinnhubWebSocketClientInterface {
         subscribedSymbols.removeAll(symbol);
     }
 
-    void simulateMessageReceived(const QString& symbol, double price, long long timestamp) {
-        emit messageReceived(symbol, price, timestamp);
+    void simulateMessageReceived(const QString& symbol, double price, long long timestamp,
+                                 double volume) {
+        emit messageReceived(symbol, price, timestamp, volume);
     }
     void simulateErrorOccurred(const QString& errorString) {
         emit errorOccurred(errorString);

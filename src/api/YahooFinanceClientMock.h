@@ -3,6 +3,13 @@
 
 #include "YahooFinanceClientInterface.h"
 
+struct HistoricalRequestInfo {
+    QString ticker;
+    QDateTime start;
+    QDateTime end;
+    QString interval;
+};
+
 class YahooFinanceClientMock : public YahooFinanceClientInterface {
     Q_OBJECT
 
@@ -12,10 +19,15 @@ class YahooFinanceClientMock : public YahooFinanceClientInterface {
     }
 
     QStringList fetchHistoricalDataSymbols;
-    QStringList fetchNewsSymbols;
+    QList<HistoricalRequestInfo> historicalRequests;
 
-    virtual void fetchHistoricalData(const QString& symbol) override {
-        fetchHistoricalDataSymbols.append(symbol);
+    virtual void fetchHistoricalData(const QString& ticker, const QDateTime& start,
+                                     const QDateTime& end,
+                                     const QString& interval = "1d") override {
+        fetchHistoricalDataSymbols.append(ticker);
+
+        HistoricalRequestInfo info{ticker, start, end, interval};
+        historicalRequests.append(info);
     };
 
     void simulateHistoricalDataResponse(const QString& symbol, const QJsonObject& data) {

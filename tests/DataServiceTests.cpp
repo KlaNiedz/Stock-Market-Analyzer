@@ -4,12 +4,16 @@
 
 #include "../src/DataService.h"
 #include "../src/api/FinnhubClientMock.h"
+#include "../src/api/FinnhubWebSocketClientMock.h"
+#include "../src/api/YahooFinanceClientMock.h"
 #include "../src/db/DatabaseManagerMock.h"
 
 TEST_CASE("FetchAndSaveQuote() DataService - add one quote", "[dataservice]") {
-    FinnhubClientMock client;
+    FinnhubClientMock finnhub_client;
     DatabaseManagerMock db;
-    DataService dataService(&db, &client);
+    FinnhubWebSocketClientMock finnhub_websocket_client;
+    YahooFinanceClientMock yahoo_client;
+    DataService dataService(&db, &finnhub_client, &yahoo_client, &finnhub_websocket_client);
 
     dataService.fetchAndSaveQuote("AAPL");
 
@@ -22,18 +26,20 @@ TEST_CASE("FetchAndSaveQuote() DataService - add one quote", "[dataservice]") {
     obj["o"] = 272.755;   // open
     obj["pc"] = 273.43;   // previous close
 
-    client.simulateQuoteResponse("AAPL", obj);
+    finnhub_client.simulateQuoteResponse("AAPL", obj);
 
-    REQUIRE(client.fetchQuoteSymbols.size() == 1);
-    REQUIRE(client.wasQuoteFetched("AAPL") == true);
+    REQUIRE(finnhub_client.fetchQuoteSymbols.size() == 1);
+    REQUIRE(finnhub_client.wasQuoteFetched("AAPL") == true);
     REQUIRE(db.countSaved("AAPL") == 1);
     REQUIRE(db.lastSavedQuote("AAPL")->currentPrice == 271.06);
 }
 
 TEST_CASE("quoteReady called once", "[dataservice]") {
-    FinnhubClientMock client;
+    FinnhubClientMock finnhub_client;
     DatabaseManagerMock db;
-    DataService dataService(&db, &client);
+    FinnhubWebSocketClientMock finnhub_websocket_client;
+    YahooFinanceClientMock yahoo_client;
+    DataService dataService(&db, &finnhub_client, &yahoo_client, &finnhub_websocket_client);
 
     QSignalSpy spy(&dataService, &DataService::quoteReady);
 
@@ -48,7 +54,7 @@ TEST_CASE("quoteReady called once", "[dataservice]") {
     obj["o"] = 272.755;   // open
     obj["pc"] = 273.43;   // previous close
 
-    client.simulateQuoteResponse("AAPL", obj);
+    finnhub_client.simulateQuoteResponse("AAPL", obj);
 
     REQUIRE(spy.count() == 1);
 
@@ -58,11 +64,13 @@ TEST_CASE("quoteReady called once", "[dataservice]") {
 }
 
 TEST_CASE("quoteReady not called - database failed", "[dataservice]") {
-    FinnhubClientMock client;
+    FinnhubClientMock finnhub_client;
     DatabaseManagerMock db;
     db.shouldFailSave = true;
 
-    DataService dataService(&db, &client);
+    FinnhubWebSocketClientMock finnhub_websocket_client;
+    YahooFinanceClientMock yahoo_client;
+    DataService dataService(&db, &finnhub_client, &yahoo_client, &finnhub_websocket_client);
 
     QSignalSpy spy(&dataService, &DataService::quoteReady);
 
@@ -77,18 +85,20 @@ TEST_CASE("quoteReady not called - database failed", "[dataservice]") {
     obj["o"] = 272.755;   // open
     obj["pc"] = 273.43;   // previous close
 
-    client.simulateQuoteResponse("AAPL", obj);
+    finnhub_client.simulateQuoteResponse("AAPL", obj);
 
     REQUIRE(spy.count() == 0);
     REQUIRE(db.isEmpty() == true);
 }
 
 TEST_CASE("quoteReady not called - api error", "[dataservice]") {
-    FinnhubClientMock client;
+    FinnhubClientMock finnhub_client;
     DatabaseManagerMock db;
     db.shouldFailSave = true;
 
-    DataService dataService(&db, &client);
+    FinnhubWebSocketClientMock finnhub_websocket_client;
+    YahooFinanceClientMock yahoo_client;
+    DataService dataService(&db, &finnhub_client, &yahoo_client, &finnhub_websocket_client);
 
     QSignalSpy errorSpy(&dataService, &DataService::fetchError);
     QSignalSpy spy(&dataService, &DataService::quoteReady);
@@ -104,7 +114,7 @@ TEST_CASE("quoteReady not called - api error", "[dataservice]") {
     obj["o"] = 272.755;   // open
     obj["pc"] = 273.43;   // previous close
 
-    client.simulateError("API ERROR");
+    finnhub_client.simulateError("API ERROR");
 
     REQUIRE(spy.count() == 0);
     REQUIRE(errorSpy.count() == 1);
@@ -113,9 +123,11 @@ TEST_CASE("quoteReady not called - api error", "[dataservice]") {
 }
 
 TEST_CASE("quoteReady called twice", "[dataservice]") {
-    FinnhubClientMock client;
+    FinnhubClientMock finnhub_client;
     DatabaseManagerMock db;
-    DataService dataService(&db, &client);
+    FinnhubWebSocketClientMock finnhub_websocket_client;
+    YahooFinanceClientMock yahoo_client;
+    DataService dataService(&db, &finnhub_client, &yahoo_client, &finnhub_websocket_client);
 
     dataService.fetchAndSaveQuote("AAPL");
 
@@ -138,19 +150,21 @@ TEST_CASE("quoteReady called twice", "[dataservice]") {
     obj2["o"] = 272.755;   // open
     obj2["pc"] = 273.43;   // previous close
 
-    client.simulateQuoteResponse("AAPL", obj1);
-    client.simulateQuoteResponse("AAPL", obj2);
+    finnhub_client.simulateQuoteResponse("AAPL", obj1);
+    finnhub_client.simulateQuoteResponse("AAPL", obj2);
 
-    REQUIRE(client.fetchQuoteSymbols.size() == 2);
-    REQUIRE(client.wasQuoteFetched("AAPL") == true);
+    REQUIRE(finnhub_client.fetchQuoteSymbols.size() == 2);
+    REQUIRE(finnhub_client.wasQuoteFetched("AAPL") == true);
     REQUIRE(db.countSaved("AAPL") == 2);
     REQUIRE(db.lastSavedQuote("AAPL")->currentPrice == 281.06);
 }
 
 TEST_CASE("quoteReady called twice - different symbols", "[dataservice]") {
-    FinnhubClientMock client;
+    FinnhubClientMock finnhub_client;
     DatabaseManagerMock db;
-    DataService dataService(&db, &client);
+    FinnhubWebSocketClientMock finnhub_websocket_client;
+    YahooFinanceClientMock yahoo_client;
+    DataService dataService(&db, &finnhub_client, &yahoo_client, &finnhub_websocket_client);
 
     dataService.fetchAndSaveQuote("AAPL");
 
@@ -174,12 +188,12 @@ TEST_CASE("quoteReady called twice - different symbols", "[dataservice]") {
     obj2["o"] = 272.755;   // open
     obj2["pc"] = 273.43;   // previous close
 
-    client.simulateQuoteResponse("AAPL", obj1);
-    client.simulateQuoteResponse("BTC", obj2);
+    finnhub_client.simulateQuoteResponse("AAPL", obj1);
+    finnhub_client.simulateQuoteResponse("BTC", obj2);
 
-    REQUIRE(client.fetchQuoteSymbols.size() == 2);
-    REQUIRE(client.wasQuoteFetched("AAPL") == true);
-    REQUIRE(client.wasQuoteFetched("BTC") == true);
+    REQUIRE(finnhub_client.fetchQuoteSymbols.size() == 2);
+    REQUIRE(finnhub_client.wasQuoteFetched("AAPL") == true);
+    REQUIRE(finnhub_client.wasQuoteFetched("BTC") == true);
     REQUIRE(db.countSaved("AAPL") == 1);
     REQUIRE(db.countSaved("BTC") == 1);
     REQUIRE(db.lastSavedQuote("AAPL")->currentPrice == 271.06);

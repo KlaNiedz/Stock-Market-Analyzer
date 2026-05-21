@@ -2,6 +2,7 @@
 #ifndef MODELS_H
 #define MODELS_H
 
+#include <QJsonArray>
 #include <QJsonObject>
 #include <QString>
 
@@ -52,21 +53,71 @@ struct CompanyNews {
     }
 };
 
-struct HistoricalData {
-    // TO DO
+struct Candlestick {
+    QString symbol;
+    qint64 timestamp;
+    double open;
+    double high;
+    double low;
+    double close;
+    double volume;
+};
 
-    static HistoricalData fromJson([[maybe_unused]] const QString& symbol,
-                                   [[maybe_unused]] const QJsonObject& obj) {
-        HistoricalData h;
-        // TO DO
-        return h;
+class HistoricalData {
+   public:
+    QString symbol;
+    QList<Candlestick> candles;
+
+    // Funkcja parsująca z Yahoo Finance (rozbija kolumny na wiersze-obiekty)
+    static HistoricalData fromJson(const QString& symbol, const QJsonObject& json) {
+        HistoricalData historicalData;
+        historicalData.symbol = symbol;
+
+        QJsonObject chart = json["chart"].toObject();
+        QJsonArray result = chart["result"].toArray();
+        if (result.isEmpty()) return historicalData;
+
+        QJsonObject firstResult = result[0].toObject();
+        QJsonArray timestamps = firstResult["timestamp"].toArray();
+
+        QJsonObject indicators = firstResult["indicators"].toObject();
+        QJsonArray quoteArray = indicators["quote"].toArray();
+        if (quoteArray.isEmpty()) return historicalData;
+
+        QJsonObject quote = quoteArray[0].toObject();
+
+        QJsonArray opens = quote["open"].toArray();
+        QJsonArray highs = quote["high"].toArray();
+        QJsonArray lows = quote["low"].toArray();
+        QJsonArray closes = quote["close"].toArray();
+        QJsonArray volumes = quote["volume"].toArray();
+
+        for (int i = 0; i < timestamps.size(); ++i) {
+            if (closes[i].isNull() || opens[i].isNull()) continue;
+
+            Candlestick candle;
+            candle.symbol = symbol;
+            candle.timestamp = timestamps[i].toVariant().toLongLong() *
+                               1000;  // Yahoo daje sekundy, mnożymy x1000 dla milisekund
+            candle.open = opens[i].toDouble();
+            candle.high = highs[i].toDouble();
+            candle.low = lows[i].toDouble();
+            candle.close = closes[i].toDouble();
+            candle.volume = volumes[i].toDouble();
+
+            // Dodajemy kompletną świeczkę do naszej paczki
+            historicalData.candles.append(candle);
+        }
+
+        return historicalData;
     }
 };
 
 struct CurrentPrice {
     static CurrentPrice fromJson([[maybe_unused]] const QString& symbol,
                                  [[maybe_unused]] double price,
-                                 [[maybe_unused]] long long timestamp) {
+                                 [[maybe_unused]] long long timestamp,
+                                 [[maybe_unused]] double volume) {
         CurrentPrice cp;
         // TO DO
         return cp;

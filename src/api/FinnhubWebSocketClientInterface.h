@@ -13,6 +13,6 @@ class FinnhubWebSocketClientInterface : public QObject {
     virtual void unsubscribeSymbol(const QString& symbol) = 0;
 
    signals:
-    void messageReceived(const QString& symbol, double price, long long timestamp);
+    void messageReceived(const QString& symbol, double price, long long timestamp, double volume);
     void errorOccurred(const QString& errorString);
 };

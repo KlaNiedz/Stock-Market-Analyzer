@@ -50,7 +50,8 @@ void FinnhubWebSocketClient::onTextMessageReceived(const QString& message) {
                     QString symbol = d.value("s").toString();
                     double price = d.value("p").toDouble();
                     qint64 timestamp = d.value("t").toVariant().toLongLong();
-                    emit messageReceived(symbol, price, timestamp);
+                    double volume = d.value("v").toDouble();
+                    emit messageReceived(symbol, price, timestamp, volume);
                 }
             }
         }

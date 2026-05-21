@@ -7,6 +7,7 @@ set(SOURCES
     ../src/api/FinnhubClientInterface.h
     ../src/api/FinnhubClientMock.h
     ../src/api/YahooFinanceClientInterface.h
+    ../src/api/YahooFinanceClientMock.h
     ../src/api/FinnhubWebSocketClientInterface.h
     ../src/api/FinnhubWebSocketClientMock.h
 )
