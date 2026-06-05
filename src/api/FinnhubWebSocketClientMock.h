@@ -1,6 +1,9 @@
 #pragma once
 #include <QNetworkAccessManager>
 #include <QWebSocket>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 
 #include "FinnhubWebSocketClientInterface.h"
 
@@ -57,9 +60,26 @@ class FinnhubWebSocketClientMock : public FinnhubWebSocketClientInterface {
    * @param timestamp The message timestamp.
    * @param volume The trading volume.
    */
-  void simulateMessageReceived(const QString& symbol, double price,
-                               long long timestamp, double volume) {
-    emit messageReceived(symbol, price, timestamp, volume);
+  void simulateMessageReceived(const QString& message) {
+    const QJsonDocument doc = QJsonDocument::fromJson(message.toUtf8());
+    if (!doc.isNull() && doc.isObject()) {
+        QJsonObject jsonObj = doc.object();
+
+        if (jsonObj.contains("data") && jsonObj["data"].isArray()) {
+            QJsonArray dataArray = jsonObj["data"].toArray();
+            for (const QJsonValue& value : dataArray) {
+                if (value.isObject()) {
+                    QJsonObject d = value.toObject();
+
+                    QString symbol = d.value("s").toString();
+                    double price = d.value("p").toDouble();
+                    qint64 timestamp = d.value("t").toVariant().toLongLong();
+                    double volume = d.value("v").toDouble();
+                    emit messageReceived(symbol, price, timestamp, volume);
+                }
+            }
+        }
+    }
   }
 
   /**

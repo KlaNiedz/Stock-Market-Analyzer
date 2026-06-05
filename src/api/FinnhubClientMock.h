@@ -56,7 +56,7 @@ class FinnhubClientMock : public FinnhubClientInterface {
    * @param symbol The stock symbol.
    * @param data The JSON news array to emit.
    */
-  void comapanyNewsReceived(const QString& symbol, const QJsonArray& data) {
+  void simulateComapanyNewsReceived(const QString& symbol, const QJsonArray& data) {
     emit comapanyNewsReceived(symbol, data);
   };
 
@@ -73,5 +73,9 @@ class FinnhubClientMock : public FinnhubClientInterface {
    */
   bool wasQuoteFetched(const QString& symbol) const {
     return fetchQuoteSymbols.contains(symbol);
+  }
+
+  bool wasNewsFetched(const QString& symbol) const {
+    return fetchNewsSymbols.contains(symbol);
   }
 };

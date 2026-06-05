@@ -2,9 +2,11 @@
 
 #include <QJsonArray>
 
-DataService::DataService(DatabaseManagerInterface* db, FinnhubClientInterface* finnhub_cl,
+DataService::DataService(DatabaseManagerInterface* db,
+                         FinnhubClientInterface* finnhub_cl,
                          YahooFinanceClientInterface* yahoo_finance_cl,
-                         FinnhubWebSocketClientInterface* finnhub_websocket_cl, QObject* parent)
+                         FinnhubWebSocketClientInterface* finnhub_websocket_cl,
+                         QObject* parent)
     : QObject(parent),
       db_manager(db),
       finnhub_client(finnhub_cl),
@@ -12,157 +14,174 @@ DataService::DataService(DatabaseManagerInterface* db, FinnhubClientInterface* f
       finnhub_websocket_client(finnhub_websocket_cl),
       currentInterval("1d"),
       currentCandleTimestamp(0) {
-    connect(finnhub_client, &FinnhubClientInterface::quoteReceived, this,
-            &DataService::onQuoteReceived);
-    connect(finnhub_client, &FinnhubClientInterface::comapanyNewsReceived, this,
-            &DataService::onComapnyNewsReceived);
-    connect(yahoo_finance_client, &YahooFinanceClientInterface::historicalDataReceived, this,
-            &DataService::onHistoricalDataReceived);
-    connect(finnhub_websocket_client, &FinnhubWebSocketClientInterface::messageReceived, this,
-            &DataService::onMessageReceived);
+  connect(finnhub_client, &FinnhubClientInterface::quoteReceived, this,
+          &DataService::onQuoteReceived);
+  connect(finnhub_client, &FinnhubClientInterface::comapanyNewsReceived, this,
+          &DataService::onComapnyNewsReceived);
+  connect(yahoo_finance_client,
+          &YahooFinanceClientInterface::historicalDataReceived, this,
+          &DataService::onHistoricalDataReceived);
+  connect(finnhub_websocket_client,
+          &FinnhubWebSocketClientInterface::messageReceived, this,
+          &DataService::onMessageReceived);
 
-    connect(finnhub_client, &FinnhubClientInterface::error, this, &DataService::fetchError);
+  connect(finnhub_client, &FinnhubClientInterface::error, this,
+          &DataService::fetchError);
+  connect(yahoo_finance_client, &YahooFinanceClientInterface::error, this,
+          &DataService::fetchError);
+  connect(finnhub_websocket_client,
+          &FinnhubWebSocketClientInterface::errorOccurred, this,
+          &DataService::fetchError);
 
-    finnhub_websocket_client->connectToServer();
+  finnhub_websocket_client->connectToServer();
 }
 
 void DataService::fetchAndSaveQuote(const QString& symbol) {
-    finnhub_client->fetchQuote(symbol);
+  finnhub_client->fetchQuote(symbol);
 }
 
-void DataService::onQuoteReceived(const QString& symbol, const QJsonObject& json) {
-    qDebug() << "onQuoteReceived";
-    Quote quote = Quote::fromJson(symbol, json);
+void DataService::onQuoteReceived(const QString& symbol,
+                                  const QJsonObject& json) {
+  qDebug() << "onQuoteReceived";
+  Quote quote = Quote::fromJson(symbol, json);
 
-    if (!db_manager->saveQuote(quote)) {
-        qWarning() << "Failed to save quote for: " << symbol;
-        emit fetchError("Failed to save quote for: " + symbol);
-        return;
-    }
-    emit quoteReady(quote);
+  if (!db_manager->saveQuote(quote)) {
+    qWarning() << "Failed to save quote for: " << symbol;
+    emit fetchError("Failed to save quote for: " + symbol);
+    return;
+  }
+  emit quoteReady(quote);
 }
 
 void DataService::onError(const QString& error) {
-    qWarning() << "DataService error:" << error;
-    emit fetchError(error);
+  qWarning() << "DataService error:" << error;
+  emit fetchError(error);
 }
 
 void DataService::fetchAndSaveCompanyNews(const QString& symbol) {
-    finnhub_client->fetchCompanyNews(symbol);
+  finnhub_client->fetchCompanyNews(symbol);
 }
 
-void DataService::onComapnyNewsReceived(const QString& symbol, const QJsonArray& json) {
-    qDebug() << "onNewsReceived";
-    int count = std::min(10, static_cast<int>(json.size()));
-    for (int i = 0; i < count; ++i) {
-        CompanyNews companyNews = CompanyNews::fromJson(json[i].toObject());
-        if (!db_manager->saveCompanyNews(companyNews)) {
-            qWarning() << "Failed to save stock news for: " << symbol;
-            emit fetchError("Failed to save stock news for: " + symbol);
-            return;
-        }
-        emit companyNewsReady(companyNews);
+void DataService::onComapnyNewsReceived(const QString& symbol,
+                                        const QJsonArray& json) {
+  qDebug() << "onNewsReceived";
+  int count = std::min(10, static_cast<int>(json.size()));
+  for (int i = 0; i < count; ++i) {
+    CompanyNews companyNews = CompanyNews::fromJson(json[i].toObject());
+    if (!db_manager->saveCompanyNews(companyNews)) {
+      qWarning() << "Failed to save stock news for: " << symbol;
+      emit fetchError("Failed to save stock news for: " + symbol);
+      return;
     }
+    emit companyNewsReady(companyNews);
+  }
 }
 
-void DataService::fetchAndSaveHistoricalData(const QString& ticker, const QDateTime& start,
-                                             const QDateTime& end, const QString& interval) {
-    currentInterval = interval;
-    yahoo_finance_client->fetchHistoricalData(ticker, start, end, interval);
+void DataService::fetchAndSaveHistoricalData(const QString& ticker,
+                                             const QDateTime& start,
+                                             const QDateTime& end,
+                                             const QString& interval) {
+  currentInterval = interval;
+  yahoo_finance_client->fetchHistoricalData(ticker, start, end, interval);
 }
 
-void DataService::onHistoricalDataReceived(const QString& symbol, const QJsonObject& json) {
-    qDebug() << "onHistoricalDataReceived";
-    HistoricalData hdata = HistoricalData::fromJson(symbol, json);
+void DataService::onHistoricalDataReceived(const QString& symbol,
+                                           const QJsonObject& json) {
+  qDebug() << "onHistoricalDataReceived";
+  HistoricalData hdata = HistoricalData::fromJson(symbol, json);
 
-    if (!db_manager->saveHistoricalData(hdata)) {
-        qWarning() << "Failed to save historical data for: " << symbol;
-        emit fetchError("Failed to save historical data for: " + symbol);
-        return;
-    }
+  if (!db_manager->saveHistoricalData(hdata)) {
+    qWarning() << "Failed to save historical data for: " << symbol;
+    emit fetchError("Failed to save historical data for: " + symbol);
+    return;
+  }
 
-    allClosePrices.clear();
-    allClosePrices.reserve(hdata.candles.size());
+  allClosePrices.clear();
+  allClosePrices.reserve(hdata.candles.size());
 
-    for (const auto& candle : hdata.candles) {
-        allClosePrices.append(candle.close);
-    }
-    if (!hdata.candles.isEmpty()) {
-        currentLiveCandle = hdata.candles.last();
-        currentIntervalVolume = currentLiveCandle.volume;
-        currentCandleTimestamp = currentLiveCandle.timestamp;
-    }
+  for (const auto& candle : hdata.candles) {
+    allClosePrices.append(candle.close);
+  }
+  if (!hdata.candles.isEmpty()) {
+    currentLiveCandle = hdata.candles.last();
+    currentIntervalVolume = currentLiveCandle.volume;
+    currentCandleTimestamp = currentLiveCandle.timestamp;
+  }
 
-    emit historicalDataReady(hdata);
+  emit historicalDataReady(hdata);
 }
 
-void DataService::onMessageReceived(const QString& symbol, double price, long long timestamp,
-                                    double volume) {
-    qDebug() << "onMessageReceived";
-    CurrentPrice current_price = CurrentPrice::fromJson(symbol, price, timestamp, volume);
+void DataService::onMessageReceived(const QString& symbol, double price,
+                                    long long timestamp, double volume) {
+  qDebug() << "onMessageReceived";
+  CurrentPrice current_price =
+      CurrentPrice::fromJson(symbol, price, timestamp, volume);
 
-    if (!db_manager->saveCurrentPrice(current_price)) {
-        qWarning() << "Failed to save current price for: " << symbol;
-        emit fetchError("Failed to save current price for: " + symbol);
-        return;
-    }
-    long long intervalMs;
-    if (currentInterval == "1d")
-        intervalMs = 24 * 60 * 60000;
-    else if (currentInterval == "1wk")
-        intervalMs = 7 * 24 * 60 * 60000;
+  if (!db_manager->saveCurrentPrice(current_price)) {
+    qWarning() << "Failed to save current price for: " << symbol;
+    emit fetchError("Failed to save current price for: " + symbol);
+    return;
+  }
+  long long intervalMs;
+  if (currentInterval == "1d")
+    intervalMs = 24 * 60 * 60000;
+  else if (currentInterval == "1wk")
+    intervalMs = 7 * 24 * 60 * 60000;
 
-    long long start_interval = (timestamp / intervalMs) * intervalMs;
+  long long start_interval = (timestamp / intervalMs) * intervalMs;
 
-    if (start_interval == currentCandleTimestamp || currentCandleTimestamp == 0) {
-        currentIntervalVolume += volume;
-        currentLiveCandle.close = price;
-        if (price > currentLiveCandle.high) currentLiveCandle.high = price;
-        if (price < currentLiveCandle.low) currentLiveCandle.low = price;
-        if (!allClosePrices.isEmpty()) {
-            allClosePrices.last() = price;
-        } else {
-            allClosePrices.append(price);
-        }
+  if (start_interval == currentCandleTimestamp || currentCandleTimestamp == 0) {
+    currentIntervalVolume += volume;
+    currentLiveCandle.close = price;
+    if (price > currentLiveCandle.high) currentLiveCandle.high = price;
+    if (price < currentLiveCandle.low) currentLiveCandle.low = price;
+    if (!allClosePrices.isEmpty()) {
+      allClosePrices.last() = price;
     } else {
-        currentCandleTimestamp = start_interval;
-
-        allClosePrices.append(price);
-        currentLiveCandle.open = price;
-        currentLiveCandle.close = price;
-        currentLiveCandle.low = price;
-        currentLiveCandle.high = price;
-        currentIntervalVolume = volume;
+      allClosePrices.append(price);
     }
+  } else {
+    currentCandleTimestamp = start_interval;
 
-    emit currentPriceReady(current_price);
+    allClosePrices.append(price);
+    currentLiveCandle.open = price;
+    currentLiveCandle.close = price;
+    currentLiveCandle.low = price;
+    currentLiveCandle.high = price;
+    currentIntervalVolume = volume;
+  }
+
+  emit currentPriceReady(current_price);
 }
 
 void DataService::fetchAndSaveCurrentPrice(const QString& symbol) {
-    if (!currentActiveSymbol.isEmpty() && currentActiveSymbol != symbol) {
-        finnhub_websocket_client->unsubscribeSymbol(currentActiveSymbol);
-    }
+  if (!currentActiveSymbol.isEmpty() && currentActiveSymbol != symbol) {
+    finnhub_websocket_client->unsubscribeSymbol(currentActiveSymbol);
+  }
 
-    currentActiveSymbol = symbol;
+  currentActiveSymbol = symbol;
 
-    finnhub_websocket_client->subscribeSymbol(symbol);
+  finnhub_websocket_client->subscribeSymbol(symbol);
 }
 
 void DataService::stopLiveStreaming() {
-    if (!currentActiveSymbol.isEmpty()) {
-        finnhub_websocket_client->unsubscribeSymbol(currentActiveSymbol);
-        currentActiveSymbol.clear();
-    }
+  if (!currentActiveSymbol.isEmpty()) {
+    finnhub_websocket_client->unsubscribeSymbol(currentActiveSymbol);
+    currentActiveSymbol.clear();
+  }
 }
 
-void DataService::setActiveTrackedSymbol(const QString& symbol, const QDateTime& start,
-                                         const QDateTime& end, const QString& interval) {
-    if (symbol.isEmpty()) return;
+void DataService::setActiveTrackedSymbol(const QString& symbol,
+                                         const QDateTime& start,
+                                         const QDateTime& end,
+                                         const QString& interval) {
+  if (symbol.isEmpty()) return;
 
-    qDebug() << "DataService: Switching active tracked symbol to:" << symbol
-             << "Range:" << start.toString(Qt::ISODate) << "to" << end.toString(Qt::ISODate)
-             << "Interval:" << interval;
+  qDebug() << "DataService: Switching active tracked symbol to:" << symbol
+           << "Range:" << start.toString(Qt::ISODate) << "to"
+           << end.toString(Qt::ISODate) << "Interval:" << interval;
 
-    fetchAndSaveHistoricalData(symbol, start, end, interval);
-    fetchAndSaveCurrentPrice(symbol);
+  fetchAndSaveHistoricalData(symbol, start, end, interval);
+  auto stripped_symbol = symbol.split('-').first();
+  fetchAndSaveCurrentPrice(stripped_symbol);
 }
