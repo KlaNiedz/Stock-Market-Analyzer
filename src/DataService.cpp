@@ -138,16 +138,6 @@ void DataService::onMessageReceived(const QString& symbol, double price, long lo
     emit currentPriceReady(current_price);
 }
 
-/**
- * \brief Subscribes to the live data stream for the given stock symbol.
- *
- * This method manages the active WebSocket stream. If the application is
- * currently subscribing to a different symbol, it will automatically
- * unsubscribe from it before activating the new stream to prevent data overlap
- * on the chart.
- *
- * \param symbol The stock ticker symbol to stream (e.g., "AAPL", "TSLA").
- */
 void DataService::fetchAndSaveCurrentPrice(const QString& symbol) {
     if (!currentActiveSymbol.isEmpty() && currentActiveSymbol != symbol) {
         finnhub_websocket_client->unsubscribeSymbol(currentActiveSymbol);
@@ -158,13 +148,6 @@ void DataService::fetchAndSaveCurrentPrice(const QString& symbol) {
     finnhub_websocket_client->subscribeSymbol(symbol);
 }
 
-/**
- * \brief Stops the currently active live data stream.
- *
- * This method sends an unsubscribe request to the WebSocket client for the
- * currently tracked instrument and clears the internal active symbol tracker.
- * It should be called when closing the chart window or exiting the application.
- */
 void DataService::stopLiveStreaming() {
     if (!currentActiveSymbol.isEmpty()) {
         finnhub_websocket_client->unsubscribeSymbol(currentActiveSymbol);
@@ -172,21 +155,6 @@ void DataService::stopLiveStreaming() {
     }
 }
 
-/**
- * \brief Coordinates loading historical data and starting the live stream for a
- * symbol.
- *
- * This is a high-level facade method. When a user selects a stock and a
- * timeframe in the UI, this method ensures that the chart first populates with
- * past historical candles based on the specified date range and interval, and
- * then seamlessly hooks up the live WebSocket stream for real-time updates.
- *
- * \param symbol The stock ticker symbol to load and track (e.g., "AAPL").
- * \param start The start date and time for the historical data range.
- * \param end The end date and time for the historical data range.
- * \param interval The data resolution interval (e.g., "1d", "1m", "5m").
- * Defaults to "1d".
- */
 void DataService::setActiveTrackedSymbol(const QString& symbol, const QDateTime& start,
                                          const QDateTime& end, const QString& interval) {
     if (symbol.isEmpty()) return;
