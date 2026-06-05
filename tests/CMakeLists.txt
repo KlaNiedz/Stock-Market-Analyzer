@@ -2,6 +2,7 @@ set(SOURCES
     DatabaseTests.cpp
     ../src/db/DatabaseManager.cpp
     ModelsTests.cpp
+    DataServiceTests.cpp
     ../src/DataService.h
     ../src/DataService.cpp
     ../src/api/FinnhubClientInterface.h
@@ -20,9 +21,7 @@ FetchContent_Declare(
   GIT_TAG        v3.5.2
 )
 FetchContent_MakeAvailable(Catch2)
-add_executable(UnitTests ${SOURCES}
-  ModelsTests.cpp
-  DataServiceTests.cpp)
+add_executable(UnitTests ${SOURCES})
 target_link_libraries(UnitTests
     PRIVATE
         Catch2::Catch2WithMain
@@ -37,9 +36,12 @@ target_include_directories(UnitTests PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/../src/api
     ${CMAKE_CURRENT_SOURCE_DIR}/../src/db
 )
+
 include(Catch)
-if(WIN32)
-    add_test(NAME UnitTests COMMAND UnitTests)
-else()
-    catch_discover_tests(UnitTests)
-endif()
+
+catch_discover_tests(UnitTests
+    WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+)
+
+# Fallback for all platforms
+add_test(NAME UnitTests COMMAND UnitTests WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
