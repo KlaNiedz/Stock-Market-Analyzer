@@ -2,6 +2,7 @@
 
 #include "../DataService.h"
 #include "HToolBar.h"
+#include "ChartPanel.h"
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     m_toolbar = new HToolBar(this);
