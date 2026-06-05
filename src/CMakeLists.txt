@@ -2,6 +2,10 @@ set(SOURCES
     main.cpp
     ui/MainWindow.h
     ui/MainWindow.cpp
+    ui/HToolBar.h
+    ui/HToolBar.cpp
+    ui/ChartPanel.h
+    ui/ChartPanel.cpp
     db/Models.h
     db/DatabaseManagerInterface.h
     db/DatabaseManager.h
@@ -39,7 +43,7 @@ target_link_libraries(StockMarketAnalyzer PRIVATE
     Boost::boost
 )
 
-target_include_directories(StockMarketAnalyzer PRIVATE 
+target_include_directories(StockMarketAnalyzer PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${CMAKE_CURRENT_SOURCE_DIR}/..
 )
