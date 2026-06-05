@@ -31,8 +31,8 @@ int main(int argc, char* argv[]) {
 
     window.show();
 
-    dataService->fetchAndSaveQuote("BTC");
-    // dataService->fetchAndSaveCompanyNews("BTC");
+    dataService->fetchAndSaveQuote("XRP");
+    //dataService->fetchAndSaveCompanyNews("BTC");
 
     return app.exec();
 }

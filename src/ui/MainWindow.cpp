@@ -1,6 +1,7 @@
 #include "MainWindow.h"
 
 #include "../DataService.h"
+#include "HToolBar.h"
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     m_toolbar = new HToolBar(this);
