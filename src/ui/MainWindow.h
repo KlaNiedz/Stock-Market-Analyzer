@@ -6,6 +6,7 @@
 
 #include "../DataService.h"
 #include "HToolBar.h"
+#include "ChartPanel.h"
 
 class MainWindow : public QMainWindow {
     Q_OBJECT
@@ -22,6 +23,7 @@ class MainWindow : public QMainWindow {
     void onQuoteReady(const Quote& quote);
     void onCompanyNewsReady(const CompanyNews& comapnyNews);
     HToolBar* m_toolbar = nullptr;
+    ChartPanel* m_chartPanel = nullptr;
 
     DataService* data_service;
 };

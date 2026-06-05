@@ -2,8 +2,9 @@
 
 #include "../DataService.h"
 #include "HToolBar.h"
+#include "ChartPanel.h"
 
-MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), m_label("Hello World") {
+MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     m_toolbar = new HToolBar(this);
     addToolBar(m_toolbar);
 
@@ -19,8 +20,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), m_label("Hello Wo
 
     setWindowTitle("Stock Market Analyzer");
     resize(800, 600);
-    m_label.setAlignment(Qt::AlignCenter);
-    setCentralWidget(&m_label);
+    m_chartPanel = new ChartPanel(this);
+    setCentralWidget(m_chartPanel);
 }
 
 void MainWindow::setService(DataService* service) {

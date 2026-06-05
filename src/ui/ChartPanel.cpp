@@ -1,0 +1,39 @@
+#include "ChartPanel.h"
+#include <QChartView>
+#include <QSplitter>
+#include <QWidget>
+#include <QLineSeries>
+#include <QVBoxLayout>
+
+
+ChartPanel::ChartPanel(QWidget* parent) : QWidget(parent),
+    m_chartView(new QChartView),
+    m_splitter(new QSplitter(Qt::Vertical, this)) {
+        QVBoxLayout *layout = new QVBoxLayout(this);
+        layout->addWidget(m_chartView);
+        layout->addWidget(m_splitter);
+    }
+void ChartPanel::addSubplot(const QString& symbol){
+    QChartView *subplot = new QChartView(m_splitter);
+    m_splitter->addWidget(subplot);
+    m_subplots.insert(symbol, subplot);
+}
+void ChartPanel::removeSubplot(const QString& symbol) {
+    if (m_subplots.contains(symbol)) {
+        m_subplots[symbol]->hide();
+        m_subplots[symbol]->deleteLater();
+        m_subplots.remove(symbol);
+    }
+}
+void ChartPanel::addOverlay(const OverlayType& symbol) {
+    QLineSeries *overlay = new QLineSeries(this);
+    m_chartView->chart()->addSeries(overlay);
+    m_overlays.insert(symbol, overlay);
+}
+void ChartPanel::removeOverlay(const OverlayType& symbol) {
+    if (m_overlays.contains(symbol)) {
+        m_chartView->chart()->removeSeries(m_overlays[symbol]);
+        m_overlays[symbol]->deleteLater();
+        m_overlays.remove(symbol);
+    }
+}
