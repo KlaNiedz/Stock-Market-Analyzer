@@ -1,8 +1,22 @@
 #include "MainWindow.h"
 
 #include "../DataService.h"
+#include "HToolBar.h"
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), m_label("Hello World") {
+    m_toolbar = new HToolBar(this);
+    addToolBar(m_toolbar);
+
+    connect(m_toolbar, &HToolBar::instrumentChanged, this, [this](const QString& value){
+        m_currentSymbol = value;
+    });
+    connect(m_toolbar, &HToolBar::intervalChanged, this, [this](const QString& value){
+        m_currentInterval = value;
+    });
+    connect(m_toolbar, &HToolBar::rangeChanged, this, [this](const QString& value){
+        m_currentRange = value;
+    });
+
     setWindowTitle("Stock Market Analyzer");
     resize(800, 600);
     m_label.setAlignment(Qt::AlignCenter);
@@ -12,6 +26,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), m_label("Hello Wo
 void MainWindow::setService(DataService* service) {
     data_service = service;
     connect(data_service, &DataService::quoteReady, this, &MainWindow::onQuoteReady);
+    connect(m_toolbar, &HToolBar::instrumentChanged, data_service, &DataService::fetchAndSaveQuote);
 }
 
 void MainWindow::onQuoteReady(const Quote& quote) {

@@ -5,6 +5,9 @@ build:
     cmake -B build -S .
     cmake --build build
 
+run:
+    ./build/src/StockMarketAnalyzer
+
 test:
     cd build && ctest --output-on-failure
 
