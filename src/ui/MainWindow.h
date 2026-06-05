@@ -18,9 +18,6 @@ class MainWindow : public QMainWindow {
     void setService(DataService* service);
 
    private:
-   QString m_currentSymbol;
-    QString m_currentInterval;
-    QString m_currentRange;
     void onQuoteReady(const Quote& quote);
     void onCompanyNewsReady(const CompanyNews& comapnyNews);
 
