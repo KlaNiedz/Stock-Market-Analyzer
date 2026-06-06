@@ -55,6 +55,6 @@ MacdResult IndicatorsCalculator::calculateMACD(const QList<double>& prices,
   for (int i = 0; i < prices.size(); ++i) {
     result.macdLine.append(emaLong[i] - emaShort[i]);
   }
-  result.signalLine = calculateEMA(prices, signal_period);
+  result.signalLine = calculateEMA(result.macdLine, signal_period);
   return result;
 }
