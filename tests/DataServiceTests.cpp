@@ -267,6 +267,35 @@ TEST_CASE(
   //   REQUIRE(db.lastSavedQuote("AAPL")->currentPrice == 7296.89);
 }
 
+TEST_CASE(
+    "fetchAndSaveCurrentPrice() DataService - subscribe to one stock symbol, "
+    "received data from different intervals",
+    "[dataservice]") {
+  FinnhubClientMock finnhub_client;
+  DatabaseManagerMock db;
+  FinnhubWebSocketClientMock finnhub_websocket_client;
+  YahooFinanceClientMock yahoo_client;
+  DataService dataService(&db, &finnhub_client, &yahoo_client,
+                          &finnhub_websocket_client);
+
+  dataService.fetchAndSaveCurrentPrice("AAPL");
+
+  const QString& obj =
+      R"({"data":[{"p":7296.89,"s":"AAPL","t":1575526691134,"v":0.011467}],"type":"trade"})";
+
+  finnhub_websocket_client.simulateMessageReceived(obj);
+
+  const QString& obj2 =
+      R"({"data":[{"p":7299.89,"s":"AAPL","t":1775526691134,"v":0.011467}],"type":"trade"})";
+
+  finnhub_websocket_client.simulateMessageReceived(obj2);
+
+  REQUIRE(finnhub_websocket_client.subscribedSymbols.size() == 1);
+  // TO DO - dodać integrację z bazą
+  //   REQUIRE(db.countSaved("AAPL") == 1);
+  //   REQUIRE(db.lastSavedQuote("AAPL")->currentPrice == 7296.89);
+}
+
 TEST_CASE("stopLiveStreaming() DataService - unsubscribe symbol",
           "[dataservice]") {
   FinnhubClientMock finnhub_client;
@@ -341,7 +370,7 @@ TEST_CASE(
 
   REQUIRE(yahoo_client.fetchHistoricalDataSymbols.size() == 1);
   REQUIRE(yahoo_client.wasHistoricalDataFetched("BTC-USD") == true);
-  // TO DO - dodać integrację z bazą
+
   //   REQUIRE(db.countSaved("BTC-USD") == 1);
   //   REQUIRE(db.lastSavedQuote("BTC-USD")->currentPrice == 7296.89);
 }

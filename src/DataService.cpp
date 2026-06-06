@@ -59,8 +59,8 @@ void DataService::onError(const QString& error) {
 }
 
 void DataService::fetchAndSaveCompanyNews(const QString& symbol) {
-    auto stripped = symbol.split('-').first();
-    finnhub_client->fetchCompanyNews(stripped);
+  auto stripped = symbol.split('-').first();
+  finnhub_client->fetchCompanyNews(stripped);
 }
 
 void DataService::onComapnyNewsReceived(const QString& symbol,
@@ -123,7 +123,7 @@ void DataService::onMessageReceived(const QString& symbol, double price,
     emit fetchError("Failed to save current price for: " + symbol);
     return;
   }
-  long long intervalMs = 24 * 60 * 60000; // domyślnie 1d
+  long long intervalMs = 24 * 60 * 60000;  // domyślnie 1d
   if (currentInterval == "1d")
     intervalMs = 24 * 60 * 60000;
   else if (currentInterval == "1wk")
@@ -132,6 +132,10 @@ void DataService::onMessageReceived(const QString& symbol, double price,
   long long start_interval = (timestamp / intervalMs) * intervalMs;
 
   if (start_interval == currentCandleTimestamp || currentCandleTimestamp == 0) {
+    if (currentCandleTimestamp == 0) {
+      currentCandleTimestamp = start_interval;
+    }
+
     currentIntervalVolume += volume;
     currentLiveCandle.close = price;
     if (price > currentLiveCandle.high) currentLiveCandle.high = price;
