@@ -104,6 +104,18 @@ void ChartPanel::onHistoricalDataReady(const HistoricalData& data) {
     chart->setTitle(data.symbol);
     chart->legend()->hide();
 
+    chart->setBackgroundBrush(QBrush(QColor("#0d1117")));
+    chart->setPlotAreaBackgroundBrush(QBrush(QColor("#0d1117")));
+    chart->setPlotAreaBackgroundVisible(true);
+    QPen gridPen(QColor("#222"));
+    chart->axes(Qt::Horizontal).first()->setGridLinePen(gridPen);
+    chart->axes(Qt::Vertical).first()->setGridLinePen(gridPen);
+    chart->axes(Qt::Horizontal).first()->setLinePen(QPen(QColor("#444")));
+    chart->axes(Qt::Vertical).first()->setLinePen(QPen(QColor("#444")));
+    chart->axes(Qt::Horizontal).first()->setLabelsColor(QColor("#666"));
+    chart->axes(Qt::Vertical).first()->setLabelsColor(QColor("#666"));
+    chart->setTitleBrush(QBrush(QColor("#90caf9")));
+
     m_chartView->setChart(chart);
     qDebug() << "candles count:" << data.candles.size();
 }
@@ -148,6 +160,17 @@ void ChartPanel::onMacdToggled(bool enabled) {
 
     chart->setTitle("MACD");
     chart->legend()->show();
+    chart->setBackgroundBrush(QBrush(QColor("#0d1117")));
+    chart->setPlotAreaBackgroundBrush(QBrush(QColor("#0d1117")));
+    chart->setPlotAreaBackgroundVisible(true);
+    QPen gridPen(QColor("#222"));
+    chart->axes(Qt::Horizontal).first()->setGridLinePen(gridPen);
+    chart->axes(Qt::Vertical).first()->setGridLinePen(gridPen);
+    chart->axes(Qt::Horizontal).first()->setLinePen(QPen(QColor("#444")));
+    chart->axes(Qt::Vertical).first()->setLinePen(QPen(QColor("#444")));
+    chart->axes(Qt::Horizontal).first()->setLabelsColor(QColor("#666"));
+    chart->axes(Qt::Vertical).first()->setLabelsColor(QColor("#666"));
+    chart->setTitleBrush(QBrush(QColor("#90caf9")));
 
     QChartView* subplot = new QChartView(chart, m_splitter);
     subplot->setRenderHint(QPainter::Antialiasing);

@@ -13,7 +13,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     addToolBar(m_toolbar);
 
     setWindowTitle("Stock Market Analyzer");
-    resize(800, 600);
+    resize(1200, 800);
     m_chartPanel = new ChartPanel(this);
     auto* splitter = new QSplitter(Qt::Horizontal, this);
     m_sidePanel = new SidePanel(this);
@@ -26,7 +26,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
 
     splitter->addWidget(m_chartPanel);
     splitter->addWidget(rightSplitter);
-    splitter->setStretchFactor(0, 4);
+    splitter->setStretchFactor(0, 8);
     splitter->setStretchFactor(1, 1);
     setCentralWidget(splitter);
 
