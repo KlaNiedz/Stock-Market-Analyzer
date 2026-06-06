@@ -20,6 +20,7 @@ class ChartPanel : public QWidget {
         void onHistoricalDataReady(const HistoricalData& data);
         void onMacdToggled(bool enabled);
     private:
+        bool m_macdActive = false;
         QChartView* m_chartView = nullptr;
         QSplitter* m_splitter = nullptr;
         QMap<QString, QChartView*> m_subplots;

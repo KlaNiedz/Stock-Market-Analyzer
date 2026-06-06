@@ -70,6 +70,11 @@ void ChartPanel::onHistoricalDataReady(const HistoricalData& data) {
     m_chartView->chart()->removeSeries(series);
     series->deleteLater();
     }
+    for (auto* subplot : m_subplots) {
+    subplot->hide();
+    subplot->deleteLater();
+    }
+    m_subplots.clear();
     m_overlays.clear();
     m_timestamps.clear();
     m_closePrices.clear();
@@ -117,10 +122,14 @@ void ChartPanel::onHistoricalDataReady(const HistoricalData& data) {
     chart->setTitleBrush(QBrush(QColor("#90caf9")));
 
     m_chartView->setChart(chart);
-    qDebug() << "candles count:" << data.candles.size();
+    if (m_macdActive) {
+        onMacdToggled(true);
+    }
 }
 
 void ChartPanel::onMacdToggled(bool enabled) {
+    if (m_closePrices.isEmpty()) return;
+    m_macdActive = enabled;
     if (!enabled) {
         removeSubplot("MACD");
         return;
@@ -135,11 +144,11 @@ void ChartPanel::onMacdToggled(bool enabled) {
     signalLine->setColor(Qt::red);
 
     for (int i = 0; i < macd.macdLine.size(); ++i) {
-        if (i < m_timestamps.size()) {
-            if (macd.macdLine[i] != 0.0)
-                macdLine->append(m_timestamps[i], macd.macdLine[i]);
-            if (macd.signalLine[i] != 0.0)
-                signalLine->append(m_timestamps[i], macd.signalLine[i]);
+        if (i < m_timestamps.size() && !qIsNaN(macd.macdLine[i])) {
+            macdLine->append(m_timestamps[i], macd.macdLine[i]);
+        }
+        if (i < m_timestamps.size() && !qIsNaN(macd.signalLine[i]) && macd.signalLine[i] != 0.0) {
+            signalLine->append(m_timestamps[i], macd.signalLine[i]);
         }
     }
     QChart* chart = new QChart();
@@ -176,4 +185,6 @@ void ChartPanel::onMacdToggled(bool enabled) {
     subplot->setRenderHint(QPainter::Antialiasing);
     m_splitter->addWidget(subplot);
     m_subplots.insert("MACD", subplot);
+    qDebug() << "last macd:" << macd.macdLine.last() << "last signal:" << macd.signalLine.last();
+    qDebug() << "closePrices last:" << m_closePrices.last();
 }
