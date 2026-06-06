@@ -1,5 +1,6 @@
 #include "YahooFinanceClient.h"
 
+#include <QDate>
 #include <QNetworkReply>
 #include <QUrlQuery>
 
@@ -25,7 +26,7 @@ QNetworkRequest YahooFinanceClient::buildRequest(const QString& ticker, const QD
 
 QString YahooFinanceClient::normalizeTicker(const QString& rawTicker) {
     if (!rawTicker.contains("-")) {
-        return rawTicker.toUpper() + "-USD";
+        return rawTicker.toUpper();
     }
     return rawTicker.toUpper();
 }

@@ -59,7 +59,8 @@ void DataService::onError(const QString& error) {
 }
 
 void DataService::fetchAndSaveCompanyNews(const QString& symbol) {
-  finnhub_client->fetchCompanyNews(symbol);
+    auto stripped = symbol.split('-').first();
+    finnhub_client->fetchCompanyNews(stripped);
 }
 
 void DataService::onComapnyNewsReceived(const QString& symbol,

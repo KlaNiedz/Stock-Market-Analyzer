@@ -6,8 +6,9 @@
 HToolBar::HToolBar(QWidget* parent) : QToolBar(parent), m_instrumentCombo(new QComboBox),
 m_intervalGroup(new QButtonGroup), m_rangeGroup(new QButtonGroup) {
 
-    m_instrumentCombo->addItem("BTC");
-    m_instrumentCombo->addItem("ETH");
+    m_instrumentCombo->addItem("BTC-USD");
+    m_instrumentCombo->addItem("ETH-USD");
+    m_instrumentCombo->addItem("AAPL");
     addWidget(m_instrumentCombo);
 
     const QStringList intervals = {"1m", "5m", "1h", "1d", "1W"};

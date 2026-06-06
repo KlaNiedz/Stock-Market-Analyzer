@@ -62,24 +62,6 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     }
     });
 
-    connect(m_sidePanel, &SidePanel::overlayToggled,
-        this, [this](const QString& type, bool enabled) {
-    if (type == "MACD") {
-        m_chartPanel->onMacdToggled(enabled);
-        return;
-    }
-    if (type == "SMA20") {
-        enabled ? m_chartPanel->addOverlay(ChartPanel::OverlayType::SMA20)
-                : m_chartPanel->removeOverlay(ChartPanel::OverlayType::SMA20);
-    } else if (type == "SMA50") {
-        enabled ? m_chartPanel->addOverlay(ChartPanel::OverlayType::SMA50)
-                : m_chartPanel->removeOverlay(ChartPanel::OverlayType::SMA50);
-    } else if (type == "EMA20") {
-        enabled ? m_chartPanel->addOverlay(ChartPanel::OverlayType::EMA20)
-                : m_chartPanel->removeOverlay(ChartPanel::OverlayType::EMA20);
-    }
-    });
-
 }
 
 QDateTime MainWindow::calculateStart(const QString& range) {
@@ -98,15 +80,11 @@ void MainWindow::setService(DataService* service) {
         m_chartPanel, &ChartPanel::onHistoricalDataReady);
     connect(data_service, &DataService::companyNewsReady,
         m_newsPanel, &NewsPanel::onNewsReady);
-    data_service->setActiveTrackedSymbol(
-    "BTC",
-    QDateTime::currentDateTime().addMonths(-1),
-    QDateTime::currentDateTime(),
-    "1d"
-);
     connect(m_sidePanel, &SidePanel::overlayToggled,
-            this, [this](const QString& type, bool enabled) {
-        if (type == "SMA20") {
+    this, [this](const QString& type, bool enabled) {
+        if (type == "MACD") {
+            m_chartPanel->onMacdToggled(enabled);
+        } else if (type == "SMA20") {
             enabled ? m_chartPanel->addOverlay(ChartPanel::OverlayType::SMA20)
                     : m_chartPanel->removeOverlay(ChartPanel::OverlayType::SMA20);
         } else if (type == "SMA50") {
@@ -118,13 +96,15 @@ void MainWindow::setService(DataService* service) {
         }
     });
 
-    m_currentSymbol = "BTC";
+    m_currentSymbol = "BTC-USD";
     data_service->setActiveTrackedSymbol(
         m_currentSymbol,
         QDateTime::currentDateTime().addMonths(-1),
         QDateTime::currentDateTime(),
         "1d"
     );
+    data_service->fetchAndSaveCompanyNews(m_currentSymbol);
+
 }
 
 void MainWindow::onQuoteReady(const Quote& quote) {

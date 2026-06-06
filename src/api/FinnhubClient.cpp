@@ -1,5 +1,5 @@
 #include "FinnhubClient.h"
-
+#include <QDate>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -54,6 +54,8 @@ void FinnhubClient::fetchCompanyNews(const QString& symbol) {
     QUrlQuery params;
     params.addQueryItem("symbol", symbol);
     params.addQueryItem("token", apiKey);
+    params.addQueryItem("from", QDate::currentDate().addDays(-7).toString("yyyy-MM-dd"));
+    params.addQueryItem("to", QDate::currentDate().toString("yyyy-MM-dd"));
 
     sendRequest("/company-news", params, [this, symbol](const QJsonDocument& doc) {
         emit comapanyNewsReceived(symbol, doc.array());
