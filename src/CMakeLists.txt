@@ -8,6 +8,8 @@ set(SOURCES
     ui/ChartPanel.cpp
     ui/SidePanel.h
     ui/SidePanel.cpp
+    ui/NewsPanel.h
+    ui/NewsPanel.cpp
     db/Models.h
     db/DatabaseManagerInterface.h
     db/DatabaseManager.h

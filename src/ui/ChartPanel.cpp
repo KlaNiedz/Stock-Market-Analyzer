@@ -33,7 +33,9 @@ void ChartPanel::removeSubplot(const QString& symbol) {
     }
 }
 void ChartPanel::addOverlay(const OverlayType& type) {
-    qDebug() << "addOverlay called, closePrices count:" << m_closePrices.size();
+    if (m_overlays.contains(type)) {
+        removeOverlay(type);
+    }
     QLineSeries* series = new QLineSeries();
     QList<double> values;
 

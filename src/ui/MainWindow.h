@@ -8,6 +8,7 @@
 #include "HToolBar.h"
 #include "ChartPanel.h"
 #include "SidePanel.h"
+#include "NewsPanel.h"
 
 
 class MainWindow : public QMainWindow {
@@ -21,6 +22,7 @@ class MainWindow : public QMainWindow {
    private:
     void onQuoteReady(const Quote& quote);
     void onCompanyNewsReady(const CompanyNews& comapnyNews);
+    QDateTime calculateStart(const QString& range);
 
     QString m_currentSymbol;
     QString m_currentInterval;
@@ -29,6 +31,7 @@ class MainWindow : public QMainWindow {
     HToolBar* m_toolbar = nullptr;
     ChartPanel* m_chartPanel = nullptr;
     SidePanel* m_sidePanel = nullptr;
+    NewsPanel* m_newsPanel = nullptr;
 
 
     // TO DO
