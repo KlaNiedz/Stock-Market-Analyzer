@@ -1,5 +1,6 @@
 #ifndef CHARTPANEL_H
 #define CHARTPANEL_H
+#include "../db/Models.h"
 #include <QChartView>
 #include <QSplitter>
 #include <QWidget>
@@ -15,6 +16,8 @@ class ChartPanel : public QWidget {
         void removeOverlay(const OverlayType& symbol);
         void addSubplot(const QString& symbol);
         void removeSubplot(const QString& symbol);
+    public slots:
+    void onHistoricalDataReady(const HistoricalData& data);
     private:
         QChartView* m_chartView = nullptr;
         QSplitter* m_splitter = nullptr;

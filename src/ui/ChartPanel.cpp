@@ -1,9 +1,14 @@
 #include "ChartPanel.h"
+#include "../db/Models.h"
 #include <QChartView>
 #include <QSplitter>
 #include <QWidget>
 #include <QLineSeries>
 #include <QVBoxLayout>
+#include <QCandlestickSeries>
+#include <QCandlestickSet>
+#include <QDateTimeAxis>
+#include <QValueAxis>
 
 
 ChartPanel::ChartPanel(QWidget* parent) : QWidget(parent),
@@ -36,4 +41,33 @@ void ChartPanel::removeOverlay(const OverlayType& symbol) {
         m_overlays[symbol]->deleteLater();
         m_overlays.remove(symbol);
     }
+}
+void ChartPanel::onHistoricalDataReady(const HistoricalData& data) {
+    QCandlestickSeries* series = new QCandlestickSeries();
+    series->setIncreasingColor(Qt::green);
+    series->setDecreasingColor(Qt::red);
+
+    for (const auto& candle : data.candles) {
+        series->append(new QCandlestickSet(
+            candle.open, candle.high, candle.low, candle.close, candle.timestamp
+        ));
+    }
+
+    QChart* chart = new QChart();
+    chart->addSeries(series);
+
+    QDateTimeAxis* axisX = new QDateTimeAxis();
+    axisX->setFormat("MMM dd");
+    chart->addAxis(axisX, Qt::AlignBottom);
+    series->attachAxis(axisX);
+
+    QValueAxis* axisY = new QValueAxis();
+    chart->addAxis(axisY, Qt::AlignLeft);
+    series->attachAxis(axisY);
+
+    chart->setTitle(data.symbol);
+    chart->legend()->hide();
+
+    m_chartView->setChart(chart);
+    qDebug() << "candles count:" << data.candles.size();
 }
