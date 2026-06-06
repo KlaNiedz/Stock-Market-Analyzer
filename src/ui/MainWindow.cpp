@@ -53,6 +53,23 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     m_chartPanel = new ChartPanel(this);
     auto* splitter = new QSplitter(Qt::Horizontal, this);
     m_sidePanel = new SidePanel(this);
+    connect(m_sidePanel, &SidePanel::overlayToggled,
+        this, [this](const QString& type, bool enabled) {
+    if (type == "MACD") {
+        m_chartPanel->onMacdToggled(enabled);
+        return;
+    }
+    if (type == "SMA20") {
+        enabled ? m_chartPanel->addOverlay(ChartPanel::OverlayType::SMA20)
+                : m_chartPanel->removeOverlay(ChartPanel::OverlayType::SMA20);
+    } else if (type == "SMA50") {
+        enabled ? m_chartPanel->addOverlay(ChartPanel::OverlayType::SMA50)
+                : m_chartPanel->removeOverlay(ChartPanel::OverlayType::SMA50);
+    } else if (type == "EMA20") {
+        enabled ? m_chartPanel->addOverlay(ChartPanel::OverlayType::EMA20)
+                : m_chartPanel->removeOverlay(ChartPanel::OverlayType::EMA20);
+    }
+    });
     splitter->addWidget(m_chartPanel);
     splitter->addWidget(m_sidePanel);
     splitter->setStretchFactor(0, 4);

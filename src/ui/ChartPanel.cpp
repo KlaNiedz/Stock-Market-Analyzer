@@ -1,6 +1,7 @@
 #include "ChartPanel.h"
 #include "../db/Models.h"
 #include "../IndicatorsCalculator.h"
+#include <cmath>
 #include <QChartView>
 #include <QSplitter>
 #include <QWidget>
@@ -71,8 +72,10 @@ void ChartPanel::onHistoricalDataReady(const HistoricalData& data) {
     m_timestamps.clear();
     m_closePrices.clear();
     for (const auto& candle : data.candles) {
-        m_closePrices.append(candle.close);
-        m_timestamps.append(candle.timestamp);
+        if (!std::isnan(candle.close) && !std::isinf(candle.close) && candle.close > 0.0) {
+            m_closePrices.append(candle.close);
+            m_timestamps.append(candle.timestamp);
+}
     }
     QCandlestickSeries* series = new QCandlestickSeries();
     series->setIncreasingColor(Qt::green);
@@ -101,4 +104,51 @@ void ChartPanel::onHistoricalDataReady(const HistoricalData& data) {
 
     m_chartView->setChart(chart);
     qDebug() << "candles count:" << data.candles.size();
+}
+
+void ChartPanel::onMacdToggled(bool enabled) {
+    if (!enabled) {
+        removeSubplot("MACD");
+        return;
+    }
+
+    MacdResult macd = IndicatorsCalculator::calculateMACD(m_closePrices);
+    qDebug() << "closePrices size:" << m_closePrices.size() << "first:" << m_closePrices.first();
+    QLineSeries* macdLine = new QLineSeries();
+    QLineSeries* signalLine = new QLineSeries();
+    macdLine->setName("MACD");
+    signalLine->setName("Signal");
+    signalLine->setColor(Qt::red);
+
+    for (int i = 0; i < macd.macdLine.size(); ++i) {
+        if (i < m_timestamps.size()) {
+            if (macd.macdLine[i] != 0.0)
+                macdLine->append(m_timestamps[i], macd.macdLine[i]);
+            if (macd.signalLine[i] != 0.0)
+                signalLine->append(m_timestamps[i], macd.signalLine[i]);
+        }
+    }
+    QChart* chart = new QChart();
+    chart->addSeries(macdLine);
+    chart->addSeries(signalLine);
+    chart->legend()->show();
+
+    QDateTimeAxis* axisX = new QDateTimeAxis();
+    axisX->setFormat("MMM dd");
+    chart->addAxis(axisX, Qt::AlignBottom);
+    macdLine->attachAxis(axisX);
+    signalLine->attachAxis(axisX);
+
+    QValueAxis* axisY = new QValueAxis();
+    chart->addAxis(axisY, Qt::AlignLeft);
+    macdLine->attachAxis(axisY);
+    signalLine->attachAxis(axisY);
+
+    chart->setTitle("MACD");
+    chart->legend()->show();
+
+    QChartView* subplot = new QChartView(chart, m_splitter);
+    subplot->setRenderHint(QPainter::Antialiasing);
+    m_splitter->addWidget(subplot);
+    m_subplots.insert("MACD", subplot);
 }

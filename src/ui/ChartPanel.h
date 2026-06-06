@@ -17,7 +17,8 @@ class ChartPanel : public QWidget {
         void addSubplot(const QString& symbol);
         void removeSubplot(const QString& symbol);
     public slots:
-    void onHistoricalDataReady(const HistoricalData& data);
+        void onHistoricalDataReady(const HistoricalData& data);
+        void onMacdToggled(bool enabled);
     private:
         QChartView* m_chartView = nullptr;
         QSplitter* m_splitter = nullptr;
