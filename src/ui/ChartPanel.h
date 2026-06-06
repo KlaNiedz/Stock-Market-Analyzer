@@ -21,6 +21,7 @@ class ChartPanel : public QWidget {
         void onMacdToggled(bool enabled);
     private:
         bool m_macdActive = false;
+        QSet<OverlayType> m_activeOverlays;
         QChartView* m_chartView = nullptr;
         QSplitter* m_splitter = nullptr;
         QMap<QString, QChartView*> m_subplots;

@@ -6,9 +6,20 @@
 HToolBar::HToolBar(QWidget* parent) : QToolBar(parent), m_instrumentCombo(new QComboBox),
 m_intervalGroup(new QButtonGroup), m_rangeGroup(new QButtonGroup) {
 
+        // Krypto
     m_instrumentCombo->addItem("BTC-USD");
     m_instrumentCombo->addItem("ETH-USD");
+    m_instrumentCombo->addItem("SOL-USD");
+    m_instrumentCombo->addItem("XRP-USD");
+    m_instrumentCombo->addItem("BNB-USD");
+
+    // Akcje US
     m_instrumentCombo->addItem("AAPL");
+    m_instrumentCombo->addItem("TSLA");
+    m_instrumentCombo->addItem("GOOGL");
+    m_instrumentCombo->addItem("MSFT");
+    m_instrumentCombo->addItem("NVDA");
+    m_instrumentCombo->addItem("AMZN");
     addWidget(m_instrumentCombo);
 
     const QStringList intervals = {"1m", "5m", "1h", "1d", "1W"};

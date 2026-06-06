@@ -33,6 +33,7 @@ void ChartPanel::removeSubplot(const QString& symbol) {
     }
 }
 void ChartPanel::addOverlay(const OverlayType& type) {
+    m_activeOverlays.insert(type);
     if (m_overlays.contains(type)) {
         removeOverlay(type);
     }
@@ -58,11 +59,12 @@ void ChartPanel::addOverlay(const OverlayType& type) {
     m_overlays.insert(type, series);
 }
 
-void ChartPanel::removeOverlay(const OverlayType& symbol) {
-    if (m_overlays.contains(symbol)) {
-        m_chartView->chart()->removeSeries(m_overlays[symbol]);
-        m_overlays[symbol]->deleteLater();
-        m_overlays.remove(symbol);
+void ChartPanel::removeOverlay(const OverlayType& type) {
+    m_activeOverlays.remove(type);
+    if (m_overlays.contains(type)) {
+        m_chartView->chart()->removeSeries(m_overlays[type]);
+        m_overlays[type]->deleteLater();
+        m_overlays.remove(type);
     }
 }
 void ChartPanel::onHistoricalDataReady(const HistoricalData& data) {
@@ -125,9 +127,26 @@ void ChartPanel::onHistoricalDataReady(const HistoricalData& data) {
     if (m_macdActive) {
         onMacdToggled(true);
     }
+    for (auto it = m_overlays.begin(); it != m_overlays.end(); ++it) {
+        m_chartView->chart()->removeSeries(it.value());
+        it.value()->deleteLater();
+    }
+    m_overlays.clear();
+    QList<OverlayType> activeOverlays;
+
+    for (const auto& type : m_activeOverlays) {
+        addOverlay(type);
+    }
+    if (m_macdActive) {
+        onMacdToggled(true);
+    }
+
 }
 
 void ChartPanel::onMacdToggled(bool enabled) {
+    if (enabled && m_subplots.contains("MACD")) {
+        removeSubplot("MACD");
+    }
     if (m_closePrices.isEmpty()) return;
     m_macdActive = enabled;
     if (!enabled) {
@@ -185,6 +204,4 @@ void ChartPanel::onMacdToggled(bool enabled) {
     subplot->setRenderHint(QPainter::Antialiasing);
     m_splitter->addWidget(subplot);
     m_subplots.insert("MACD", subplot);
-    qDebug() << "last macd:" << macd.macdLine.last() << "last signal:" << macd.signalLine.last();
-    qDebug() << "closePrices last:" << m_closePrices.last();
 }
