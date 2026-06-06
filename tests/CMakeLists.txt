@@ -1,4 +1,5 @@
 set(SOURCES
+    main.cpp
     DatabaseTests.cpp
     ../src/db/DatabaseManager.cpp
     ModelsTests.cpp
@@ -24,7 +25,7 @@ FetchContent_MakeAvailable(Catch2)
 add_executable(UnitTests ${SOURCES})
 target_link_libraries(UnitTests
     PRIVATE
-        Catch2::Catch2WithMain
+        Catch2::Catch2
         Qt6::Sql
         Qt6::Core
         Qt6::Network

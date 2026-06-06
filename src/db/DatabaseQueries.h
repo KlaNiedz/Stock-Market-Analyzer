@@ -14,7 +14,7 @@ const QString createInstrumentTable = R"(
     )";
 
 const QString insertInstrument = R"(
-    INSERT OR IGNORE INTO instruments (name, shortname) VALUES (:name, :shortname);
+    INSERT INTO instruments (name, shortname) VALUES (:name, :shortname);
 )";
 
 const QString getAllInstruments = R"(

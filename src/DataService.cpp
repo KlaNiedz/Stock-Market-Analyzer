@@ -123,7 +123,7 @@ void DataService::onMessageReceived(const QString& symbol, double price,
     emit fetchError("Failed to save current price for: " + symbol);
     return;
   }
-  long long intervalMs;
+  long long intervalMs = 24 * 60 * 60000; // domyślnie 1d
   if (currentInterval == "1d")
     intervalMs = 24 * 60 * 60000;
   else if (currentInterval == "1wk")
