@@ -32,6 +32,7 @@ QList<double> IndicatorsCalculator::calculateEMA(const QList<double>& prices,
                                                  int period) {
   QList<double> emaValues;
   double currentEMA = prices.first();
+  emaValues.append(currentEMA);
 
   for (int i = 1; i < prices.size(); ++i) {
     auto alfa = 2.0 / (period + 1.0);
