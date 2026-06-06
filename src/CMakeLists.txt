@@ -6,6 +6,8 @@ set(SOURCES
     ui/HToolBar.cpp
     ui/ChartPanel.h
     ui/ChartPanel.cpp
+    ui/SidePanel.h
+    ui/SidePanel.cpp
     db/Models.h
     db/DatabaseManagerInterface.h
     db/DatabaseManager.h

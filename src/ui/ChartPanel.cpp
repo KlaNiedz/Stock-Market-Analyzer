@@ -1,5 +1,6 @@
 #include "ChartPanel.h"
 #include "../db/Models.h"
+#include "../IndicatorsCalculator.h"
 #include <QChartView>
 #include <QSplitter>
 #include <QWidget>
@@ -30,11 +31,30 @@ void ChartPanel::removeSubplot(const QString& symbol) {
         m_subplots.remove(symbol);
     }
 }
-void ChartPanel::addOverlay(const OverlayType& symbol) {
-    QLineSeries *overlay = new QLineSeries(this);
-    m_chartView->chart()->addSeries(overlay);
-    m_overlays.insert(symbol, overlay);
+void ChartPanel::addOverlay(const OverlayType& type) {
+    qDebug() << "addOverlay called, closePrices count:" << m_closePrices.size();
+    QLineSeries* series = new QLineSeries();
+    QList<double> values;
+
+    if (type == OverlayType::SMA20) {
+        values = IndicatorsCalculator::calculateSMA(m_closePrices, 20);
+    } else if (type == OverlayType::SMA50) {
+        values = IndicatorsCalculator::calculateSMA(m_closePrices, 50);
+    } else if (type == OverlayType::EMA20) {
+        values = IndicatorsCalculator::calculateEMA(m_closePrices, 20);
+    }
+
+    for (int i = 0; i < values.size(); ++i) {
+        if (values[i] != 0.0)
+            series->append(m_timestamps[i], values[i]);
+    }
+
+    m_chartView->chart()->addSeries(series);
+    series->attachAxis(m_chartView->chart()->axes(Qt::Vertical).first());
+    series->attachAxis(m_chartView->chart()->axes(Qt::Horizontal).first());
+    m_overlays.insert(type, series);
 }
+
 void ChartPanel::removeOverlay(const OverlayType& symbol) {
     if (m_overlays.contains(symbol)) {
         m_chartView->chart()->removeSeries(m_overlays[symbol]);
@@ -43,6 +63,17 @@ void ChartPanel::removeOverlay(const OverlayType& symbol) {
     }
 }
 void ChartPanel::onHistoricalDataReady(const HistoricalData& data) {
+    for (auto* series : m_overlays) {
+    m_chartView->chart()->removeSeries(series);
+    series->deleteLater();
+    }
+    m_overlays.clear();
+    m_timestamps.clear();
+    m_closePrices.clear();
+    for (const auto& candle : data.candles) {
+        m_closePrices.append(candle.close);
+        m_timestamps.append(candle.timestamp);
+    }
     QCandlestickSeries* series = new QCandlestickSeries();
     series->setIncreasingColor(Qt::green);
     series->setDecreasingColor(Qt::red);

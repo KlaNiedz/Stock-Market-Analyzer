@@ -10,7 +10,7 @@
 class ChartPanel : public QWidget {
     Q_OBJECT
     public:
-        enum class OverlayType { MA20, MA50, Bollinger };
+        enum class OverlayType { SMA20, SMA50, EMA20, MACD };
         explicit ChartPanel(QWidget* parent = nullptr);
         void addOverlay(const OverlayType& symbol);
         void removeOverlay(const OverlayType& symbol);
@@ -23,5 +23,7 @@ class ChartPanel : public QWidget {
         QSplitter* m_splitter = nullptr;
         QMap<QString, QChartView*> m_subplots;
         QMap<OverlayType, QLineSeries*> m_overlays;
+        QList<double> m_closePrices;
+        QList<qint64> m_timestamps;
     };
 #endif

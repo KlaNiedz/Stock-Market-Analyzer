@@ -7,6 +7,7 @@
 #include "../DataService.h"
 #include "HToolBar.h"
 #include "ChartPanel.h"
+#include "SidePanel.h"
 
 
 class MainWindow : public QMainWindow {
@@ -27,6 +28,7 @@ class MainWindow : public QMainWindow {
 
     HToolBar* m_toolbar = nullptr;
     ChartPanel* m_chartPanel = nullptr;
+    SidePanel* m_sidePanel = nullptr;
 
 
     // TO DO

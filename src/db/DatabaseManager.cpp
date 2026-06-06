@@ -52,6 +52,21 @@ bool DatabaseManager::initTables() {
         return false;
     }
 
+    if (!query.exec(Queries::CreateCandlestickTable)) {
+        qDebug() << "Error while creating candlesticks table:" << query.lastError().text();
+        return false;
+    }
+
+    if (!query.exec(Queries::CreateCurrentPriceTable)) {
+        qDebug() << "Error while creating current_prices table:" << query.lastError().text();
+        return false;
+    }
+
+    if (!query.exec(Queries::CreateCompanyNewsTable)) {
+        qDebug() << "Error while creating company_news table:" << query.lastError().text();
+        return false;
+}
+
     qDebug() << "Database schema is ready";
     return true;
 }
@@ -101,17 +116,55 @@ bool DatabaseManager::saveQuote(const Quote& quote) {
     return true;
 }
 
-bool DatabaseManager::saveCompanyNews([[maybe_unused]] const CompanyNews& companyNews) {
-    //  TO DO
+bool DatabaseManager::saveHistoricalData(const HistoricalData& historicalData) {
+    for (const auto& candle : historicalData.candles) {
+        QSqlQuery query;
+        query.prepare(Queries::InsertCandlestick);
+        query.bindValue(":symbol", candle.symbol);
+        query.bindValue(":timestamp", candle.timestamp);
+        query.bindValue(":open", candle.open);
+        query.bindValue(":high", candle.high);
+        query.bindValue(":low", candle.low);
+        query.bindValue(":close", candle.close);
+        query.bindValue(":volume", candle.volume);
+
+        if (!query.exec()) {
+            qCritical() << "saveHistoricalData failed:" << query.lastError().text();
+            return false;
+        }
+    }
     return true;
 }
 
-bool DatabaseManager::saveHistoricalData([[maybe_unused]] const HistoricalData& historicalData) {
-    //  TO DO
+bool DatabaseManager::saveCurrentPrice(const CurrentPrice& currentPrice) {
+    QSqlQuery query;
+    query.prepare(Queries::InsertCurrentPrice);
+    query.bindValue(":symbol", currentPrice.symbol);
+    query.bindValue(":price", currentPrice.price);
+    query.bindValue(":timestamp", currentPrice.timestamp);
+    query.bindValue(":volume", currentPrice.volume);
+
+    if (!query.exec()) {
+        qCritical() << "saveCurrentPrice failed:" << query.lastError().text();
+        return false;
+    }
     return true;
 }
 
-bool DatabaseManager::saveCurrentPrice([[maybe_unused]] const CurrentPrice& currentPrice) {
-    // TO DO
+bool DatabaseManager::saveCompanyNews(const CompanyNews& companyNews) {
+    QSqlQuery query;
+    query.prepare(Queries::InsertCompanyNews);
+    query.bindValue(":category", companyNews.category);
+    query.bindValue(":headline", companyNews.headline);
+    query.bindValue(":url", companyNews.url);
+    query.bindValue(":related", companyNews.related);
+    query.bindValue(":source", companyNews.source);
+    query.bindValue(":summary", companyNews.summary);
+    query.bindValue(":datetime", companyNews.datetime);
+
+    if (!query.exec()) {
+        qCritical() << "saveCompanyNews failed:" << query.lastError().text();
+        return false;
+    }
     return true;
 }

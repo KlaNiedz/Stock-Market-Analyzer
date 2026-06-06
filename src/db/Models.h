@@ -163,6 +163,10 @@ class HistoricalData {
  * Contains current price information with timestamp and volume data.
  */
 struct CurrentPrice {
+  QString symbol;
+  double price;
+  long long timestamp;
+  double volume;
   /**
    * @brief Constructs a CurrentPrice object from price data.
    *
@@ -174,14 +178,14 @@ struct CurrentPrice {
    * @param volume The trading volume.
    * @return CurrentPrice object.
    */
-  static CurrentPrice fromJson([[maybe_unused]] const QString& symbol,
-                               [[maybe_unused]] double price,
-                               [[maybe_unused]] long long timestamp,
-                               [[maybe_unused]] double volume) {
+  static CurrentPrice fromJson(const QString& symbol, double price, long long timestamp, double volume) {
     CurrentPrice cp;
-    // TO DO
+    cp.symbol = symbol;
+    cp.price = price;
+    cp.timestamp = timestamp;
+    cp.volume = volume;
     return cp;
-  }
+}
 };
 
 #endif

@@ -5,6 +5,7 @@
 #include "../DataService.h"
 #include "HToolBar.h"
 #include "ChartPanel.h"
+#include "SidePanel.h"
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     m_toolbar = new HToolBar(this);
@@ -50,7 +51,13 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     setWindowTitle("Stock Market Analyzer");
     resize(800, 600);
     m_chartPanel = new ChartPanel(this);
-    setCentralWidget(m_chartPanel);
+    auto* splitter = new QSplitter(Qt::Horizontal, this);
+    m_sidePanel = new SidePanel(this);
+    splitter->addWidget(m_chartPanel);
+    splitter->addWidget(m_sidePanel);
+    splitter->setStretchFactor(0, 4);
+    splitter->setStretchFactor(1, 1);
+    setCentralWidget(splitter);
 
 }
 
@@ -65,6 +72,19 @@ void MainWindow::setService(DataService* service) {
     QDateTime::currentDateTime(),
     "1d"
 );
+    connect(m_sidePanel, &SidePanel::overlayToggled,
+            this, [this](const QString& type, bool enabled) {
+        if (type == "SMA20") {
+            enabled ? m_chartPanel->addOverlay(ChartPanel::OverlayType::SMA20)
+                    : m_chartPanel->removeOverlay(ChartPanel::OverlayType::SMA20);
+        } else if (type == "SMA50") {
+            enabled ? m_chartPanel->addOverlay(ChartPanel::OverlayType::SMA50)
+                    : m_chartPanel->removeOverlay(ChartPanel::OverlayType::SMA50);
+        } else if (type == "EMA20") {
+            enabled ? m_chartPanel->addOverlay(ChartPanel::OverlayType::EMA20)
+                    : m_chartPanel->removeOverlay(ChartPanel::OverlayType::EMA20);
+        }
+    });
 }
 
 void MainWindow::onQuoteReady(const Quote& quote) {

@@ -12,9 +12,10 @@ const QString createInstrumentTable = R"(
             shortname TEXT NOT NULL UNIQUE CHECK(shortname = UPPER(shortname))
             );
     )";
+
 const QString insertInstrument = R"(
-        INSERT INTO instruments (name, shortname) VALUES (:name, :shortname);
-    )";
+    INSERT OR IGNORE INTO instruments (name, shortname) VALUES (:name, :shortname);
+)";
 
 const QString getAllInstruments = R"(
         SELECT name,shortname
@@ -37,7 +38,7 @@ const QString CreateQuoteTable = R"(
     )";
 
 const QString InsertQuote = R"(
-        INSERT INTO quotes (symbol, current, change, pct_change, high, low, open, prev_close)
+        INSERT OR IGNORE INTO quotes (symbol, current, change, pct_change, high, low, open, prev_close)
         VALUES (:symbol, :current, :change, :pct_change, :high, :low, :open, :prev_close);
     )";
 
@@ -47,6 +48,65 @@ const QString GetLatestQuote = R"(
         ORDER BY fetched_at DESC
         LIMIT 1;
     )";
+
+const QString CreateCandlestickTable = R"(
+    CREATE TABLE IF NOT EXISTS candlesticks(
+        id        INTEGER PRIMARY KEY AUTOINCREMENT,
+        symbol    TEXT NOT NULL,
+        timestamp INTEGER NOT NULL,
+        open      REAL,
+        high      REAL,
+        low       REAL,
+        close     REAL,
+        volume    REAL,
+        UNIQUE(symbol, timestamp)
+    );
+)";
+
+const QString InsertCandlestick = R"(
+    INSERT OR IGNORE INTO candlesticks (symbol, timestamp, open, high, low, close, volume)
+    VALUES (:symbol, :timestamp, :open, :high, :low, :close, :volume);
+)";
+
+const QString GetCandlesticks = R"(
+    SELECT * FROM candlesticks
+    WHERE symbol = :symbol
+    ORDER BY timestamp ASC;
+)";
+
+const QString CreateCurrentPriceTable = R"(
+    CREATE TABLE IF NOT EXISTS current_prices(
+        id        INTEGER PRIMARY KEY AUTOINCREMENT,
+        symbol    TEXT NOT NULL,
+        price     REAL,
+        timestamp INTEGER,
+        volume    REAL
+    );
+)";
+
+const QString InsertCurrentPrice = R"(
+    INSERT OR IGNORE INTO current_prices (symbol, price, timestamp, volume)
+    VALUES (:symbol, :price, :timestamp, :volume);
+)";
+
+const QString CreateCompanyNewsTable = R"(
+    CREATE TABLE IF NOT EXISTS company_news(
+        id        INTEGER PRIMARY KEY AUTOINCREMENT,
+        category  TEXT,
+        headline  TEXT,
+        url       TEXT,
+        related   TEXT,
+        source    TEXT,
+        summary   TEXT,
+        datetime  INTEGER
+    );
+)";
+
+const QString InsertCompanyNews = R"(
+    INSERT OR IGNORE INTO company_news (category, headline, url, related, source, summary, datetime)
+    VALUES (:category, :headline, :url, :related, :source, :summary, :datetime);
+)";
+
 }  // namespace Queries
 
 #endif
