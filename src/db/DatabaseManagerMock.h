@@ -55,21 +55,29 @@ class DatabaseManagerMock : public DatabaseManagerInterface {
     }
 
     bool isEmpty() const {
-        return savedQuotes.empty();
+    return savedQuotes.empty() && savedHistoricalData.empty() &&
+        savedCurrentPrices.empty() && savedCompanyNews.empty();
     }
 
-    bool saveCompanyNews(const CompanyNews& /*companyNews*/) override {
-        // TO DO
+    std::vector<HistoricalData> savedHistoricalData;
+    std::vector<CurrentPrice> savedCurrentPrices;
+    std::vector<CompanyNews> savedCompanyNews;
+
+    bool saveHistoricalData(const HistoricalData& historicalData) override {
+        if (shouldFailSave) return false;
+        savedHistoricalData.push_back(historicalData);
         return true;
     }
 
-    bool saveHistoricalData(const HistoricalData& /*historicalData*/) override {
-        // TO DO
+    bool saveCurrentPrice(const CurrentPrice& currentPrice) override {
+        if (shouldFailSave) return false;
+        savedCurrentPrices.push_back(currentPrice);
         return true;
     }
 
-    bool saveCurrentPrice(const CurrentPrice& /*currentPrice*/) override {
-        // TO DO
+    bool saveCompanyNews(const CompanyNews& companyNews) override {
+        if (shouldFailSave) return false;
+        savedCompanyNews.push_back(companyNews);
         return true;
     }
 
