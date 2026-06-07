@@ -16,6 +16,8 @@ class ChartPanel : public QWidget {
         void removeOverlay(const OverlayType& symbol);
         void addSubplot(const QString& symbol);
         void removeSubplot(const QString& symbol);
+        void exportToPng(const QString& filePath);
+        void exportToCsv(const QString& filePath);
     public slots:
         void onHistoricalDataReady(const HistoricalData& data);
         void onMacdToggled(bool enabled);
@@ -28,5 +30,6 @@ class ChartPanel : public QWidget {
         QMap<OverlayType, QLineSeries*> m_overlays;
         QList<double> m_closePrices;
         QList<qint64> m_timestamps;
+        QList<Candlestick> m_lastCandles;
     };
 #endif

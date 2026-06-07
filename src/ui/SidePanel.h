@@ -13,6 +13,8 @@ public:
 
 signals:
     void overlayToggled(const QString& type, bool enabled);
+    void exportPngRequested();
+    void exportCsvRequested();
 
 private:
     QCheckBox* m_sma20 = nullptr;
