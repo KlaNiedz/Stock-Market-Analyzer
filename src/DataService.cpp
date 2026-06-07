@@ -37,7 +37,8 @@ DataService::DataService(DatabaseManagerInterface* db,
 }
 
 void DataService::fetchAndSaveQuote(const QString& symbol) {
-  finnhub_client->fetchQuote(symbol);
+  QString finnhubSymbol = getFinnhubSymbol(symbol);
+  finnhub_client->fetchQuote(finnhubSymbol);
 }
 
 void DataService::onQuoteReceived(const QString& symbol,
@@ -229,4 +230,13 @@ void DataService::setActiveTrackedSymbol(const QString& symbol,
     stripped_symbol = QStringLiteral("BINANCE:%1USDT").arg(stripped_symbol);
   }
   fetchAndSaveCurrentPrice(stripped_symbol);
+}
+
+QString DataService::getFinnhubSymbol(const QString& symbol) {
+    if (symbol == "BTC-USD") return "BINANCE:BTCUSDT";
+    if (symbol == "ETH-USD") return "BINANCE:ETHUSDT";
+    if (symbol == "SOL-USD") return "BINANCE:SOLUSDT";
+    if (symbol == "XRP-USD") return "BINANCE:XRPUSDT";
+    if (symbol == "BNB-USD") return "BINANCE:BNBUSDT";
+    return symbol; // Dla akcji i nierozpoznanych zwraca oryginał
 }

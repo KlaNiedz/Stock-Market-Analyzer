@@ -17,6 +17,8 @@
 #include <QDateTime>
 #include <QWheelEvent>
 #include <QMouseEvent>
+#include <QPen>
+#include <QColor>
 
 
 ChartPanel::ChartPanel(QWidget* parent) : QWidget(parent),
@@ -49,14 +51,20 @@ void ChartPanel::addOverlay(const OverlayType& type) {
     }
     QLineSeries* series = new QLineSeries();
     QList<double> values;
+    QPen pen = series->pen();
+    pen.setWidth(2);
 
     if (type == OverlayType::SMA20) {
         values = IndicatorsCalculator::calculateSMA(m_closePrices, 20);
+        pen.setColor(QColor("blue"));
     } else if (type == OverlayType::SMA50) {
         values = IndicatorsCalculator::calculateSMA(m_closePrices, 50);
+        pen.setColor(QColor("orange"));
     } else if (type == OverlayType::EMA20) {
         values = IndicatorsCalculator::calculateEMA(m_closePrices, 20);
+        pen.setColor(QColor("purple"));
     }
+    series->setPen(pen);
 
     for (int i = 0; i < values.size(); ++i) {
         if (values[i] != 0.0)

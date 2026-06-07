@@ -13,7 +13,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     addToolBar(m_toolbar);
 
     setWindowTitle("Stock Market Analyzer");
-    resize(1200, 800);
+    resize(1400, 800);
     m_chartPanel = new ChartPanel(this);
     auto* splitter = new QSplitter(Qt::Horizontal, this);
     m_sidePanel = new SidePanel(this);
@@ -26,7 +26,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
 
     splitter->addWidget(m_chartPanel);
     splitter->addWidget(rightSplitter);
-    splitter->setStretchFactor(0, 6);
+    splitter->setStretchFactor(0, 4);
     splitter->setStretchFactor(1, 1);
     setCentralWidget(splitter);
 
@@ -41,6 +41,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
             QDateTime::currentDateTime(),
             m_currentInterval.isEmpty() ? "1d" : m_currentInterval
         );
+        data_service->fetchAndSaveQuote(symbol);
         data_service->fetchAndSaveCompanyNews(symbol);
     }
     });
@@ -91,6 +92,7 @@ void MainWindow::setService(DataService* service) {
         m_chartPanel, &ChartPanel::onHistoricalDataReady);
     connect(data_service, &DataService::companyNewsReady,
         m_newsPanel, &NewsPanel::onNewsReady);
+    connect(data_service, &DataService::quoteReady, m_toolbar, &HToolBar::updateQuote);
     connect(m_sidePanel, &SidePanel::overlayToggled,
     this, [this](const QString& type, bool enabled) {
         if (type == "MACD") {
@@ -114,6 +116,7 @@ void MainWindow::setService(DataService* service) {
         QDateTime::currentDateTime(),
         "1d"
     );
+    data_service->fetchAndSaveQuote(m_currentSymbol);
     data_service->fetchAndSaveCompanyNews(m_currentSymbol);
 
 }
