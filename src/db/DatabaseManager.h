@@ -22,6 +22,7 @@ class DatabaseManager : public DatabaseManagerInterface {
     bool saveCompanyNews(const CompanyNews& companyNews) override;
     bool saveHistoricalData(const HistoricalData& historicalData) override;
     bool saveCurrentPrice(const CurrentPrice& currentPrice) override;
+    QList<Candlestick> getCandlesticks(const QString& symbol, const QString& resolution, qint64 from, qint64 to) override;
 
    private:
     QSqlDatabase m_db;

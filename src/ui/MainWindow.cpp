@@ -26,7 +26,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
 
     splitter->addWidget(m_chartPanel);
     splitter->addWidget(rightSplitter);
-    splitter->setStretchFactor(0, 8);
+    splitter->setStretchFactor(0, 6);
     splitter->setStretchFactor(1, 1);
     setCentralWidget(splitter);
 
@@ -37,7 +37,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     if (data_service) {
         data_service->setActiveTrackedSymbol(
             symbol,
-            QDateTime::currentDateTime().addMonths(-1),
+            calculateStart(m_currentRange.isEmpty() ? "1M" : m_currentRange),
             QDateTime::currentDateTime(),
             m_currentInterval.isEmpty() ? "1d" : m_currentInterval
         );
@@ -55,10 +55,13 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     });
     connect(m_toolbar, &HToolBar::rangeChanged, this, [this](const QString& value){
     m_currentRange = value;
-    if (data_service) {
+    if (data_service && !m_currentSymbol.isEmpty()) {
         QDateTime end = QDateTime::currentDateTime();
         QDateTime start = calculateStart(m_currentRange);
-        data_service->setActiveTrackedSymbol(m_currentSymbol, start, end, m_currentInterval);
+        data_service->setActiveTrackedSymbol(
+            m_currentSymbol, start, end,
+            m_currentInterval.isEmpty() ? "1d" : m_currentInterval
+        );
     }
     });
 
@@ -75,7 +78,6 @@ QDateTime MainWindow::calculateStart(const QString& range) {
 
 void MainWindow::setService(DataService* service) {
     data_service = service;
-    connect(data_service, &DataService::quoteReady, this, &MainWindow::onQuoteReady);
     connect(data_service, &DataService::historicalDataReady,
         m_chartPanel, &ChartPanel::onHistoricalDataReady);
     connect(data_service, &DataService::companyNewsReady,
@@ -105,12 +107,4 @@ void MainWindow::setService(DataService* service) {
     );
     data_service->fetchAndSaveCompanyNews(m_currentSymbol);
 
-}
-
-void MainWindow::onQuoteReady(const Quote& quote) {
-    m_label.setText(quote.symbol + " " + QString::number(quote.currentPrice, 'f', 2));
-}
-
-void MainWindow::onCompanyNewsReady(const CompanyNews& comapnyNews) {
-    m_label.setText(comapnyNews.category + "\n " + comapnyNews.headline);
 }

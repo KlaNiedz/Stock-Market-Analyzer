@@ -81,6 +81,18 @@ class DatabaseManagerMock : public DatabaseManagerInterface {
         return true;
     }
 
+    QList<Candlestick> getCandlesticks(const QString& symbol, const QString& resolution, qint64 from, qint64 to) override {
+        QList<Candlestick> result;
+        for (const auto& hd : savedHistoricalData) {
+            if (hd.interval != resolution) continue;
+            for (const auto& c : hd.candles) {
+                if (c.symbol == symbol && c.timestamp >= from && c.timestamp <= to)
+                    result.append(c);
+            }
+        }
+        return result;
+    }
+
    private:
     QSqlDatabase m_db;
 };

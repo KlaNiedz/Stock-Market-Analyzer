@@ -78,18 +78,48 @@ void DataService::onComapnyNewsReceived(const QString& symbol,
   }
 }
 
-void DataService::fetchAndSaveHistoricalData(const QString& ticker,
-                                             const QDateTime& start,
-                                             const QDateTime& end,
-                                             const QString& interval) {
-  currentInterval = interval;
-  yahoo_finance_client->fetchHistoricalData(ticker, start, end, interval);
+void DataService::fetchAndSaveHistoricalData(const QString& ticker, const QDateTime& start, const QDateTime& end, const QString& interval) {
+    currentInterval = interval;
+
+    qint64 fromMs = start.toMSecsSinceEpoch();
+    qint64 toMs = end.toMSecsSinceEpoch();
+
+    QList<Candlestick> cached = db_manager->getCandlesticks(ticker, interval, fromMs, toMs);
+    qDebug() << "cached candles:" << cached.size();
+
+    if (!cached.isEmpty()) {
+        qint64 rangeMs = toMs - fromMs;
+        qint64 intervalMs;
+        if (interval == "1wk") intervalMs = 7 * 86400000LL;
+        else if (interval == "1mo") intervalMs = 30 * 86400000LL;
+        else if (interval == "1d") intervalMs = 86400000LL;
+        else if (interval == "1h") intervalMs = 3600000LL;
+        else if (interval == "5m") intervalMs = 300000LL;
+        else intervalMs = 60000LL;
+
+        int expectedCandles = rangeMs / intervalMs;
+        int minRequired = expectedCandles * 0.8;
+
+        qDebug() << "expected:" << expectedCandles << "minRequired:" << minRequired << "cached:" << cached.size();
+
+        if (cached.size() >= minRequired) {
+            HistoricalData hdata;
+            hdata.symbol = ticker;
+            hdata.interval = interval;
+            hdata.candles = cached;
+            emit historicalDataReady(hdata);
+            return;
+        }
+    }
+
+    yahoo_finance_client->fetchHistoricalData(ticker, start, end, interval);
 }
 
 void DataService::onHistoricalDataReceived(const QString& symbol,
                                            const QJsonObject& json) {
   qDebug() << "onHistoricalDataReceived";
   HistoricalData hdata = HistoricalData::fromJson(symbol, json);
+  hdata.interval = currentInterval;
 
   if (!db_manager->saveHistoricalData(hdata)) {
     qWarning() << "Failed to save historical data for: " << symbol;
