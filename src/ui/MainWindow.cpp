@@ -1,6 +1,6 @@
 #include "MainWindow.h"
-
 #include <QDateTime>
+#include <QFileDialog>
 #include "db/Models.h"
 #include "../DataService.h"
 #include "HToolBar.h"
@@ -63,6 +63,15 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
             m_currentInterval.isEmpty() ? "1d" : m_currentInterval
         );
     }
+    });
+    connect(m_sidePanel, &SidePanel::exportPngRequested, this, [this]() {
+        QString path = QFileDialog::getSaveFileName(this, "Zapisz PNG", "", "PNG (*.png)");
+        if (!path.isEmpty()) m_chartPanel->exportToPng(path);
+    });
+
+    connect(m_sidePanel, &SidePanel::exportCsvRequested, this, [this]() {
+        QString path = QFileDialog::getSaveFileName(this, "Zapisz CSV", "", "CSV (*.csv)");
+        if (!path.isEmpty()) m_chartPanel->exportToCsv(path);
     });
 
 }

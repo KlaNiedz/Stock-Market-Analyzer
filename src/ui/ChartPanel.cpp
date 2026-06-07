@@ -11,6 +11,10 @@
 #include <QCandlestickSet>
 #include <QDateTimeAxis>
 #include <QValueAxis>
+#include <QFile>
+#include <QTextStream>
+#include <QPixmap>
+#include <QDateTime>
 
 
 ChartPanel::ChartPanel(QWidget* parent) : QWidget(parent),
@@ -80,6 +84,7 @@ void ChartPanel::onHistoricalDataReady(const HistoricalData& data) {
     m_overlays.clear();
     m_timestamps.clear();
     m_closePrices.clear();
+    m_lastCandles = data.candles;
     for (const auto& candle : data.candles) {
         if (!std::isnan(candle.close) && !std::isinf(candle.close) && candle.close > 0.0) {
             m_closePrices.append(candle.close);
@@ -204,4 +209,31 @@ void ChartPanel::onMacdToggled(bool enabled) {
     subplot->setRenderHint(QPainter::Antialiasing);
     m_splitter->addWidget(subplot);
     m_subplots.insert("MACD", subplot);
+}
+
+void ChartPanel::exportToPng(const QString& filePath) {
+    QPixmap pixmap = m_chartView->grab();
+    pixmap.save(filePath, "PNG");
+    qDebug() << "Exported PNG to:" << filePath;
+}
+
+void ChartPanel::exportToCsv(const QString& filePath) {
+    QFile file(filePath);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        qWarning() << "Cannot open file for CSV export:" << filePath;
+        return;
+    }
+    QTextStream out(&file);
+    out << "timestamp,open,high,low,close,volume\n";
+    for (const auto& candle : m_lastCandles) {
+        QDateTime dt = QDateTime::fromMSecsSinceEpoch(candle.timestamp);
+        out << dt.toString(Qt::ISODate) << ","
+            << candle.open << ","
+            << candle.high << ","
+            << candle.low << ","
+            << candle.close << ","
+            << candle.volume << "\n";
+    }
+    file.close();
+    qDebug() << "Exported CSV to:" << filePath;
 }

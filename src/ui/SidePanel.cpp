@@ -1,4 +1,6 @@
 #include "SidePanel.h"
+#include <QPushButton>
+#include <QVBoxLayout>
 
 SidePanel::SidePanel(QWidget* parent) : QWidget(parent) {
     auto* layout = new QVBoxLayout(this);
@@ -9,6 +11,18 @@ SidePanel::SidePanel(QWidget* parent) : QWidget(parent) {
     m_sma50 = new QCheckBox("SMA(50)", this);
     m_ema20 = new QCheckBox("EMA(20)", this);
     m_macd  = new QCheckBox("MACD", this);
+
+    auto* exportGroup = new QGroupBox("Eksport", this);
+    auto* exportLayout = new QVBoxLayout(exportGroup);
+    auto* pngButton = new QPushButton("Zapisz PNG", this);
+    auto* csvButton = new QPushButton("Zapisz CSV", this);
+    exportLayout->addWidget(pngButton);
+    exportLayout->addWidget(csvButton);
+    exportGroup->setLayout(exportLayout);
+    layout->addWidget(exportGroup);
+
+    connect(pngButton, &QPushButton::clicked, this, &SidePanel::exportPngRequested);
+    connect(csvButton, &QPushButton::clicked, this, &SidePanel::exportCsvRequested);
 
     groupLayout->addWidget(m_sma20);
     groupLayout->addWidget(m_sma50);
