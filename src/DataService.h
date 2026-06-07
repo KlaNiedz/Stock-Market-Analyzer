@@ -127,6 +127,11 @@ class DataService : public QObject {
    * @param json The JSON news array.
    */
   void onComapnyNewsReceived(const QString& symbol, const QJsonArray& json);
+    /**
+   * @brief Handles converting name of the symbol in order to connect with finnhub
+   * @param symbol The stock symbol.
+   */
+  QString getFinnhubSymbol(const QString& symbol);
 
   /**
    * @brief Handles received historical data and saves to database.

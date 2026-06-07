@@ -7,10 +7,15 @@ SidePanel::SidePanel(QWidget* parent) : QWidget(parent) {
     auto* group = new QGroupBox("Wskaźniki", this);
     auto* groupLayout = new QVBoxLayout(group);
 
-    m_sma20 = new QCheckBox("SMA(20)", this);
-    m_sma50 = new QCheckBox("SMA(50)", this);
-    m_ema20 = new QCheckBox("EMA(20)", this);
+    m_sma20 = new QCheckBox("● SMA(20)", this);
+    m_sma50 = new QCheckBox("● SMA(50)", this);
+    m_ema20 = new QCheckBox("● EMA(20)", this);
     m_macd  = new QCheckBox("MACD", this);
+
+    m_sma20->setStyleSheet("color: blue;");
+    m_sma50->setStyleSheet("color: orange;");
+    m_ema20->setStyleSheet("color: purple;");
+
 
     auto* exportGroup = new QGroupBox("Eksport", this);
     auto* exportLayout = new QVBoxLayout(exportGroup);
