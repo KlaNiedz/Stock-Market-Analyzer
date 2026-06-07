@@ -79,3 +79,82 @@ TEST_CASE("DatabaseManager saves Quote", "[database]") {
 
     REQUIRE(result == true);
 }
+
+TEST_CASE("DatabaseManager saves HistoricalData", "[database]") {
+    DatabaseManager db;
+    db.openConnection(":memory:");
+    db.initTables();
+
+    HistoricalData hdata;
+    hdata.symbol = "BTC-USD";
+    hdata.interval = "1d";
+
+    Candlestick c;
+    c.symbol = "BTC-USD";
+    c.timestamp = 1717545600000LL;
+    c.open = 70000.0;
+    c.high = 71000.0;
+    c.low = 69000.0;
+    c.close = 70500.0;
+    c.volume = 1000.0;
+    hdata.candles.append(c);
+
+    REQUIRE(db.saveHistoricalData(hdata) == true);
+}
+
+TEST_CASE("DatabaseManager getCandlesticks", "[database]") {
+    DatabaseManager db;
+    db.openConnection(":memory:");
+    db.initTables();
+
+    HistoricalData hdata;
+    hdata.symbol = "BTC-USD";
+    hdata.interval = "1d";
+
+    Candlestick c;
+    c.symbol = "BTC-USD";
+    c.timestamp = 1717545600000LL;
+    c.open = 70000.0;
+    c.high = 71000.0;
+    c.low = 69000.0;
+    c.close = 70500.0;
+    c.volume = 1000.0;
+    hdata.candles.append(c);
+
+    db.saveHistoricalData(hdata);
+
+    auto result = db.getCandlesticks("BTC-USD", "1d", 0, 9999999999999LL);
+    REQUIRE(result.size() == 1);
+    REQUIRE(result.first().close == 70500.0);
+}
+
+TEST_CASE("DatabaseManager saves CurrentPrice", "[database]") {
+    DatabaseManager db;
+    db.openConnection(":memory:");
+    db.initTables();
+
+    CurrentPrice cp;
+    cp.symbol = "BTC-USD";
+    cp.price = 70000.0;
+    cp.timestamp = 1717545600000LL;
+    cp.volume = 100.0;
+
+    REQUIRE(db.saveCurrentPrice(cp) == true);
+}
+
+TEST_CASE("DatabaseManager saves CompanyNews", "[database]") {
+    DatabaseManager db;
+    db.openConnection(":memory:");
+    db.initTables();
+
+    CompanyNews news;
+    news.category = "company news";
+    news.headline = "Test headline";
+    news.url = "https://example.com";
+    news.related = "AAPL";
+    news.source = "Reuters";
+    news.summary = "Test summary";
+    news.datetime = 1717545600LL;
+
+    REQUIRE(db.saveCompanyNews(news) == true);
+}
