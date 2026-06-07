@@ -60,6 +60,9 @@ find_package(Doxygen)
 if(DOXYGEN_FOUND)
     set(DOXYGEN_GENERATE_HTML YES)
     set(DOXYGEN_BUILTIN_STL_SUPPORT YES)
+    set(DOXYGEN_GENERATE_LATEX YES) 
+    set(DOXYGEN_USE_PDFLATEX YES) 
+    set(DOXYGEN_PDF_HYPERLINKS YES)
     doxygen_add_docs(docs 
         ${CMAKE_CURRENT_SOURCE_DIR}/src 
         ${CMAKE_CURRENT_SOURCE_DIR}/lib
