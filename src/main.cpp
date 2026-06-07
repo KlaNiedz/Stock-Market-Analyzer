@@ -108,8 +108,6 @@ int main(int argc, char* argv[]) {
         if (!dbManager.initTables()) {
             return -1;
         }
-        dbManager.addInstrument("Bitcoin", "BTC");
-        dbManager.addInstrument("Ethereum", "ETH");
     }
 
     MainWindow window;
@@ -122,9 +120,6 @@ int main(int argc, char* argv[]) {
     window.setService(dataService);
 
     window.show();
-
-    //dataService->fetchAndSaveQuote("XRP");
-    //dataService->fetchAndSaveCompanyNews("BTC");
 
     return app.exec();
 }
