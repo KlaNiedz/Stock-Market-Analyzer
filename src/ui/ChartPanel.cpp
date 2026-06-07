@@ -15,11 +15,17 @@
 #include <QTextStream>
 #include <QPixmap>
 #include <QDateTime>
+#include <QWheelEvent>
+#include <QMouseEvent>
 
 
 ChartPanel::ChartPanel(QWidget* parent) : QWidget(parent),
     m_chartView(new QChartView),
     m_splitter(new QSplitter(Qt::Vertical, this)) {
+        m_chartView->setRubberBand(QChartView::NoRubberBand);
+        m_chartView->setDragMode(QGraphicsView::ScrollHandDrag);
+        m_chartView->viewport()->installEventFilter(this);
+        m_chartView->setInteractive(true);
         QVBoxLayout *layout = new QVBoxLayout(this);
         layout->addWidget(m_chartView);
         layout->addWidget(m_splitter);
@@ -233,4 +239,44 @@ void ChartPanel::exportToCsv(const QString& filePath) {
     }
     file.close();
     qDebug() << "Exported CSV to:" << filePath;
+}
+
+bool ChartPanel::eventFilter(QObject* obj, QEvent* event) {
+    if (obj == m_chartView || obj == m_chartView->viewport()) {
+        if (event->type() == QEvent::MouseButtonPress) {
+            auto* e = static_cast<QMouseEvent*>(event);
+            if (e->button() == Qt::LeftButton) {
+                m_dragging = true;
+                m_lastMousePos = e->pos();
+                return true;
+            }
+        }
+        if (event->type() == QEvent::MouseMove) {
+            auto* e = static_cast<QMouseEvent*>(event);
+            if (m_dragging) {
+                int dx = e->pos().x() - m_lastMousePos.x();
+                int dy = e->pos().y() - m_lastMousePos.y();
+                m_chartView->chart()->scroll(-dx, dy);
+
+                m_lastMousePos = e->pos();
+                return true;
+            }
+        }
+        if (event->type() == QEvent::MouseButtonRelease) {
+            auto* e = static_cast<QMouseEvent*>(event);
+            if (e->button() == Qt::LeftButton) {
+                m_dragging = false;
+                return true;
+            }
+        }
+        if (event->type() == QEvent::Wheel) {
+            auto* e = static_cast<QWheelEvent*>(event);
+            if (e->angleDelta().y() > 0)
+                m_chartView->chart()->zoom(1.1);
+            else
+                m_chartView->chart()->zoom(0.9);
+            return true;
+        }
+    }
+    return QWidget::eventFilter(obj, event);
 }

@@ -31,5 +31,9 @@ class ChartPanel : public QWidget {
         QList<double> m_closePrices;
         QList<qint64> m_timestamps;
         QList<Candlestick> m_lastCandles;
+        QPoint m_lastMousePos;
+        bool m_dragging = false;
+    protected:
+        bool eventFilter(QObject* obj, QEvent* event) override;
     };
 #endif
