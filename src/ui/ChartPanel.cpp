@@ -129,9 +129,6 @@ void ChartPanel::onHistoricalDataReady(const HistoricalData& data) {
     chart->setTitleBrush(QBrush(QColor("#90caf9")));
 
     m_chartView->setChart(chart);
-    if (m_macdActive) {
-        onMacdToggled(true);
-    }
     for (auto it = m_overlays.begin(); it != m_overlays.end(); ++it) {
         m_chartView->chart()->removeSeries(it.value());
         it.value()->deleteLater();
