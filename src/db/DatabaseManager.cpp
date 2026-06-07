@@ -122,6 +122,7 @@ bool DatabaseManager::saveHistoricalData(const HistoricalData& historicalData) {
         query.prepare(Queries::InsertCandlestick);
         query.bindValue(":symbol", candle.symbol);
         query.bindValue(":timestamp", candle.timestamp);
+        query.bindValue(":resolution", historicalData.interval);
         query.bindValue(":open", candle.open);
         query.bindValue(":high", candle.high);
         query.bindValue(":low", candle.low);
@@ -167,4 +168,32 @@ bool DatabaseManager::saveCompanyNews(const CompanyNews& companyNews) {
         return false;
     }
     return true;
+}
+
+QList<Candlestick> DatabaseManager::getCandlesticks(const QString& symbol, const QString& resolution, qint64 from, qint64 to) {
+    QList<Candlestick> candles;
+    QSqlQuery query;
+    query.prepare(Queries::GetCandlesticks);
+    query.bindValue(":symbol", symbol);
+    query.bindValue(":resolution", resolution);
+    query.bindValue(":from", from);
+    query.bindValue(":to", to);
+
+    if (!query.exec()) {
+        qCritical() << "getCandlesticks failed:" << query.lastError().text();
+        return candles;
+    }
+
+    while (query.next()) {
+        Candlestick c;
+        c.symbol = query.value("symbol").toString();
+        c.timestamp = query.value("timestamp").toLongLong();
+        c.open = query.value("open").toDouble();
+        c.high = query.value("high").toDouble();
+        c.low = query.value("low").toDouble();
+        c.close = query.value("close").toDouble();
+        c.volume = query.value("volume").toDouble();
+        candles.append(c);
+    }
+    return candles;
 }

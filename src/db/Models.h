@@ -99,6 +99,7 @@ class HistoricalData {
  public:
   QString symbol;
   QList<Candlestick> candles;
+  QString interval;
 
   /**
    * @brief Parses historical data from Yahoo Finance JSON format.

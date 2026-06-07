@@ -54,23 +54,27 @@ const QString CreateCandlestickTable = R"(
         id        INTEGER PRIMARY KEY AUTOINCREMENT,
         symbol    TEXT NOT NULL,
         timestamp INTEGER NOT NULL,
+        resolution TEXT,
         open      REAL,
         high      REAL,
         low       REAL,
         close     REAL,
         volume    REAL,
-        UNIQUE(symbol, timestamp)
+        UNIQUE(symbol, resolution, timestamp)
     );
 )";
 
 const QString InsertCandlestick = R"(
-    INSERT OR IGNORE INTO candlesticks (symbol, timestamp, open, high, low, close, volume)
-    VALUES (:symbol, :timestamp, :open, :high, :low, :close, :volume);
+    INSERT OR IGNORE INTO candlesticks (symbol, resolution, timestamp, open, high, low, close, volume)
+    VALUES (:symbol, :resolution, :timestamp, :open, :high, :low, :close, :volume);
 )";
 
 const QString GetCandlesticks = R"(
     SELECT * FROM candlesticks
     WHERE symbol = :symbol
+    AND resolution = :resolution
+    AND timestamp >= :from
+    AND timestamp <= :to
     ORDER BY timestamp ASC;
 )";
 
