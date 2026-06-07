@@ -229,8 +229,8 @@ void DataService::setActiveTrackedSymbol(const QString& symbol,
 
   fetchAndSaveHistoricalData(symbol, start, end, interval);
   auto stripped_symbol = symbol.split('-').first();
-  if (stripped_symbol == "BTC") {
-    stripped_symbol = "BINANCE:BTCUSDT";
+   if (stripped_symbol != symbol) {
+    stripped_symbol = QStringLiteral("BINANCE:%1USDT").arg(stripped_symbol);
   }
   fetchAndSaveCurrentPrice(stripped_symbol);
 }
