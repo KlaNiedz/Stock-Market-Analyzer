@@ -5,6 +5,9 @@
 - Klaudia Niedziałkowska 
 - Jakub Barszczewski
 
+## Final Documentation
+[Documentation](docs/FinalDocumentation.pdf)
+
 ## Features
 - **Asynchronous Architecture:** Utilizes `QNetworkAccessManager` for non-blocking UI during API calls.
 
