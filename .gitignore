@@ -12,6 +12,7 @@ compile_commands.json
 CTestTestfile.cmake
 _deps
 CMakeUserPresets.json
+h origin UI_Setup
 
 # C++ objects and libs
 *.slo

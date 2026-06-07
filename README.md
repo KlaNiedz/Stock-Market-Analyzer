@@ -45,12 +45,23 @@
 - `just docs` - Generates API documentation (Doxygen)
 ## Project Structure
 
-- `api/` - FinnHub API client (`FinnhubClient`) with `FinnhubClientInterface` for dependency injection. Handles async HTTP requests via `QNetworkAccessManager`.
+- `api/`
+    - FinnHub API client (`FinnhubClient`) with `FinnhubClientInterface` for dependency injection. Handles async HTTP requests via `QNetworkAccessManager`. 
+    - FinnHub API WebSocket Interface client (`FinnhubWebSocketClient`) with `FinnhubWebSocketClientInterface` for dependency injection. Handles async HTTP requests via `QWebSocket`. 
+    - Yahoo Finance API client (`YahooFinanceClient`) with `YahooFinanceClientInterface` for dependency injection. Handles async HTTP requests via `QNetworkAccessManager`. 
 
 - `db/` - SQLite database layer (`DatabaseManager`) with `DatabaseManagerInterface`. Contains data models (`Models.h`) and SQL queries (`DatabaseQueries.h`).
 
-- `ui/` - Qt `MainWindow` - displays real-time stock quotes fetched from the API.
+- `ui/` 
+    - Qt `MainWindow` - displays real-time stock quotes fetched from the API.
+    - `HToolBar` - Top navigation for selecting tickers/intervals, featuring a live price ticker.
+    - `ChartPanel` - Advanced interactive charting for OHLCV candles and technical overlays (SMA/EMA/MACD).
+    - `SidePanel` - Controls for toggling specific analytical overlays on the chart.
+    - `NewsPanel` - Displays and filters asynchronous company-related financial news.
 
-- `DataService` - connects the API client with the database. Fetches quotes, persists them to SQLite, and notifies the UI via Qt signals.
+- `DataService` - connects the API client with the database. 
+Coordinates data fetching and manages live WebSocket stream transitions when switching tickers. Persists data to SQLite, and notifies the UI via Qt signals.
 
-- `tests/` - unit tests (Catch2) using mock classes(`FinnhubClientMock`, `DatabaseManagerMock`) to test `DataService` without network or database.
+- `IndicatorsCalculator` - math module for technical analysis.
+
+- `tests/` - unit tests (Catch2) using mock classes(`FinnhubClientMock`, `FinnhubWebSocketClientMock`, `DatabaseManagerMock`, `YahooFinanceClientMock`) to test `DataService` without network or database.
