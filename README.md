@@ -10,6 +10,11 @@
 
 ## Features
 - **Asynchronous Architecture:** Utilizes `QNetworkAccessManager` for non-blocking UI during API calls.
+- **Real-time Live Streaming:** Integration with Finnhub WebSocket API for receiving live stock ticks and volume data without blocking the UI thread.
+- **Historical Data Analysis:** Fetching and plotting historical OHLCV (Open, High, Low, Close, Volume) candlestick data over customizable date ranges and intervals via Yahoo Finance API.
+- **Custom Charting Engine:** Interactive candlestick charts built with QChartView, featuring mouse-drag navigation.
+- **News Feed:** Dedicated side-panel displaying relevant, company-specific financial news fetched asynchronously, with built-in source filtering.
+- **Data Export:** Built-in functionality to export the current chart view to an image file (PNG) or raw numerical data to a spreadsheet format (CSV).
 
 
 ## Technologies
