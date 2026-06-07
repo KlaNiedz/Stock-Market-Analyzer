@@ -1,10 +1,13 @@
 #include "HToolBar.h"
+
 #include <QPushButton>
 #include <algorithm>
 
-HToolBar::HToolBar(QWidget* parent) : QToolBar(parent), m_instrumentCombo(new QComboBox),
-m_intervalGroup(new QButtonGroup), m_rangeGroup(new QButtonGroup) {
-
+HToolBar::HToolBar(QWidget* parent)
+    : QToolBar(parent),
+      m_instrumentCombo(new QComboBox),
+      m_intervalGroup(new QButtonGroup),
+      m_rangeGroup(new QButtonGroup) {
     m_instrumentCombo->addItem("BTC-USD");
     m_instrumentCombo->addItem("ETH-USD");
     m_instrumentCombo->addItem("SOL-USD");
@@ -66,23 +69,19 @@ m_intervalGroup(new QButtonGroup), m_rangeGroup(new QButtonGroup) {
     addWidget(new QLabel(" | PC: "));
     addWidget(m_prevCloseLabel);
 
-    connect(m_intervalGroup, &QButtonGroup::buttonClicked,
-        this, [this](QAbstractButton* button) {
-            emit intervalChanged(button->text());
-        });
-    connect(m_rangeGroup, &QButtonGroup::buttonClicked,
-        this, [this](QAbstractButton* button) {
-            emit rangeChanged(button->text());
-        });
-    connect(m_instrumentCombo, &QComboBox::currentTextChanged,
-        this, &HToolBar::instrumentChanged);
+    connect(m_intervalGroup, &QButtonGroup::buttonClicked, this,
+            [this](QAbstractButton* button) { emit intervalChanged(button->text()); });
+    connect(m_rangeGroup, &QButtonGroup::buttonClicked, this,
+            [this](QAbstractButton* button) { emit rangeChanged(button->text()); });
+    connect(m_instrumentCombo, &QComboBox::currentTextChanged, this, &HToolBar::instrumentChanged);
 }
 
 void HToolBar::updateQuote(const Quote& q) {
     m_priceLabel->setText(QString::number(q.currentPrice, 'f', 2));
 
     QString sign = q.change > 0 ? "+" : "";
-    m_changeLabel->setText(sign + QString::number(q.change, 'f', 2) + " (" + sign + QString::number(q.percentChange, 'f', 2) + "%)");
+    m_changeLabel->setText(sign + QString::number(q.change, 'f', 2) + " (" + sign +
+                           QString::number(q.percentChange, 'f', 2) + "%)");
 
     if (q.change > 0) {
         m_changeLabel->setStyleSheet("color: green; font-weight: bold;");

@@ -1,39 +1,39 @@
 #include "ChartPanel.h"
-#include "../db/Models.h"
-#include "../IndicatorsCalculator.h"
-#include <cmath>
-#include <QChartView>
-#include <QSplitter>
-#include <QWidget>
-#include <QLineSeries>
-#include <QVBoxLayout>
+
 #include <QCandlestickSeries>
 #include <QCandlestickSet>
-#include <QDateTimeAxis>
-#include <QValueAxis>
-#include <QFile>
-#include <QTextStream>
-#include <QPixmap>
+#include <QChartView>
+#include <QColor>
 #include <QDateTime>
-#include <QWheelEvent>
+#include <QDateTimeAxis>
+#include <QFile>
+#include <QLineSeries>
 #include <QMouseEvent>
 #include <QPen>
-#include <QColor>
+#include <QPixmap>
+#include <QSplitter>
+#include <QTextStream>
+#include <QVBoxLayout>
+#include <QValueAxis>
+#include <QWheelEvent>
+#include <QWidget>
+#include <cmath>
 
+#include "../IndicatorsCalculator.h"
+#include "../db/Models.h"
 
-ChartPanel::ChartPanel(QWidget* parent) : QWidget(parent),
-    m_chartView(new QChartView),
-    m_splitter(new QSplitter(Qt::Vertical, this)) {
-        m_chartView->setRubberBand(QChartView::NoRubberBand);
-        m_chartView->setDragMode(QGraphicsView::ScrollHandDrag);
-        m_chartView->viewport()->installEventFilter(this);
-        m_chartView->setInteractive(true);
-        QVBoxLayout *layout = new QVBoxLayout(this);
-        layout->addWidget(m_chartView);
-        layout->addWidget(m_splitter);
-    }
-void ChartPanel::addSubplot(const QString& symbol){
-    QChartView *subplot = new QChartView(m_splitter);
+ChartPanel::ChartPanel(QWidget* parent)
+    : QWidget(parent), m_chartView(new QChartView), m_splitter(new QSplitter(Qt::Vertical, this)) {
+    m_chartView->setRubberBand(QChartView::NoRubberBand);
+    m_chartView->setDragMode(QGraphicsView::ScrollHandDrag);
+    m_chartView->viewport()->installEventFilter(this);
+    m_chartView->setInteractive(true);
+    QVBoxLayout* layout = new QVBoxLayout(this);
+    layout->addWidget(m_chartView);
+    layout->addWidget(m_splitter);
+}
+void ChartPanel::addSubplot(const QString& symbol) {
+    QChartView* subplot = new QChartView(m_splitter);
     m_splitter->addWidget(subplot);
     m_subplots.insert(symbol, subplot);
 }
@@ -67,8 +67,7 @@ void ChartPanel::addOverlay(const OverlayType& type) {
     series->setPen(pen);
 
     for (int i = 0; i < values.size(); ++i) {
-        if (values[i] != 0.0)
-            series->append(m_timestamps[i], values[i]);
+        if (values[i] != 0.0) series->append(m_timestamps[i], values[i]);
     }
 
     m_chartView->chart()->addSeries(series);
@@ -87,12 +86,12 @@ void ChartPanel::removeOverlay(const OverlayType& type) {
 }
 void ChartPanel::onHistoricalDataReady(const HistoricalData& data) {
     for (auto* series : m_overlays) {
-    m_chartView->chart()->removeSeries(series);
-    series->deleteLater();
+        m_chartView->chart()->removeSeries(series);
+        series->deleteLater();
     }
     for (auto* subplot : m_subplots) {
-    subplot->hide();
-    subplot->deleteLater();
+        subplot->hide();
+        subplot->deleteLater();
     }
     m_subplots.clear();
     m_overlays.clear();
@@ -103,16 +102,15 @@ void ChartPanel::onHistoricalDataReady(const HistoricalData& data) {
         if (!std::isnan(candle.close) && !std::isinf(candle.close) && candle.close > 0.0) {
             m_closePrices.append(candle.close);
             m_timestamps.append(candle.timestamp);
-}
+        }
     }
     QCandlestickSeries* series = new QCandlestickSeries();
     series->setIncreasingColor(Qt::green);
     series->setDecreasingColor(Qt::red);
 
     for (const auto& candle : data.candles) {
-        series->append(new QCandlestickSet(
-            candle.open, candle.high, candle.low, candle.close, candle.timestamp
-        ));
+        series->append(new QCandlestickSet(candle.open, candle.high, candle.low, candle.close,
+                                           candle.timestamp));
     }
 
     QChart* chart = new QChart();
@@ -156,7 +154,6 @@ void ChartPanel::onHistoricalDataReady(const HistoricalData& data) {
     if (m_macdActive) {
         onMacdToggled(true);
     }
-
 }
 
 void ChartPanel::onMacdToggled(bool enabled) {
@@ -237,12 +234,8 @@ void ChartPanel::exportToCsv(const QString& filePath) {
     out << "timestamp,open,high,low,close,volume\n";
     for (const auto& candle : m_lastCandles) {
         QDateTime dt = QDateTime::fromMSecsSinceEpoch(candle.timestamp);
-        out << dt.toString(Qt::ISODate) << ","
-            << candle.open << ","
-            << candle.high << ","
-            << candle.low << ","
-            << candle.close << ","
-            << candle.volume << "\n";
+        out << dt.toString(Qt::ISODate) << "," << candle.open << "," << candle.high << ","
+            << candle.low << "," << candle.close << "," << candle.volume << "\n";
     }
     file.close();
     qDebug() << "Exported CSV to:" << filePath;

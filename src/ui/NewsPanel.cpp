@@ -1,4 +1,5 @@
 #include "NewsPanel.h"
+
 #include <QLabel>
 
 NewsPanel::NewsPanel(QWidget* parent) : QWidget(parent) {
@@ -17,15 +18,13 @@ NewsPanel::NewsPanel(QWidget* parent) : QWidget(parent) {
     group->setLayout(groupLayout);
     layout->addWidget(group);
 
-    connect(m_sourceFilter, &QComboBox::currentTextChanged,
-            this, &NewsPanel::onFilterChanged);
+    connect(m_sourceFilter, &QComboBox::currentTextChanged, this, &NewsPanel::onFilterChanged);
 }
 
 void NewsPanel::onNewsReady(const CompanyNews& news) {
     m_allNews.append(news);
 
-    if (m_sourceFilter->findText(news.source) == -1)
-        m_sourceFilter->addItem(news.source);
+    if (m_sourceFilter->findText(news.source) == -1) m_sourceFilter->addItem(news.source);
 
     refreshList();
 }

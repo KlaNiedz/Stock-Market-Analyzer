@@ -1,4 +1,5 @@
 #include "FinnhubClient.h"
+
 #include <QDate>
 #include <QJsonArray>
 #include <QJsonDocument>

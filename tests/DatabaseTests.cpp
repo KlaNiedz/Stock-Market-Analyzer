@@ -3,7 +3,6 @@
 
 #include "DatabaseManager.h"
 
-
 TEST_CASE("DatabaseManager connection and setup", "[db]") {
     DatabaseManager db;
     SECTION("Opening and closing memory connection") {

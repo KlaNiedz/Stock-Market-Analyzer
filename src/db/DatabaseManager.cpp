@@ -65,7 +65,7 @@ bool DatabaseManager::initTables() {
     if (!query.exec(Queries::CreateCompanyNewsTable)) {
         qDebug() << "Error while creating company_news table:" << query.lastError().text();
         return false;
-}
+    }
 
     return true;
 }
@@ -169,7 +169,9 @@ bool DatabaseManager::saveCompanyNews(const CompanyNews& companyNews) {
     return true;
 }
 
-QList<Candlestick> DatabaseManager::getCandlesticks(const QString& symbol, const QString& resolution, qint64 from, qint64 to) {
+QList<Candlestick> DatabaseManager::getCandlesticks(const QString& symbol,
+                                                    const QString& resolution, qint64 from,
+                                                    qint64 to) {
     QList<Candlestick> candles;
     QSqlQuery query;
     query.prepare(Queries::GetCandlesticks);

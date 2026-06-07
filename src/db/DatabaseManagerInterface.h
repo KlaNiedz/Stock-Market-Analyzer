@@ -16,5 +16,6 @@ class DatabaseManagerInterface {
     virtual bool saveCompanyNews(const CompanyNews& companyNews) = 0;
     virtual bool saveHistoricalData(const HistoricalData& historicalData) = 0;
     virtual bool saveCurrentPrice(const CurrentPrice& currentPrice) = 0;
-    virtual QList<Candlestick> getCandlesticks(const QString& symbol, const QString& resolution, qint64 from, qint64 to) = 0;
+    virtual QList<Candlestick> getCandlesticks(const QString& symbol, const QString& resolution,
+                                               qint64 from, qint64 to) = 0;
 };

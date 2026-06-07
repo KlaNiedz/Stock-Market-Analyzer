@@ -5,11 +5,10 @@
 #include <QToolBar>
 
 #include "../DataService.h"
-#include "HToolBar.h"
 #include "ChartPanel.h"
-#include "SidePanel.h"
+#include "HToolBar.h"
 #include "NewsPanel.h"
-
+#include "SidePanel.h"
 
 class MainWindow : public QMainWindow {
     Q_OBJECT
@@ -29,7 +28,6 @@ class MainWindow : public QMainWindow {
     ChartPanel* m_chartPanel = nullptr;
     SidePanel* m_sidePanel = nullptr;
     NewsPanel* m_newsPanel = nullptr;
-
 
     // TO DO
     void onHistoricalDataReady();

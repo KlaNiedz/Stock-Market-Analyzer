@@ -1,12 +1,14 @@
 #include "MainWindow.h"
+
 #include <QDateTime>
 #include <QFileDialog>
-#include "db/Models.h"
+
 #include "../DataService.h"
-#include "HToolBar.h"
 #include "ChartPanel.h"
-#include "SidePanel.h"
+#include "HToolBar.h"
 #include "NewsPanel.h"
+#include "SidePanel.h"
+#include "db/Models.h"
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     m_toolbar = new HToolBar(this);
@@ -31,39 +33,36 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     setCentralWidget(splitter);
 
     connect(m_toolbar, &HToolBar::instrumentChanged, this, [this](const QString& symbol) {
-    qDebug() << "instrumentChanged:" << symbol << "interval:" << m_currentInterval;
-    m_currentSymbol = symbol;
-    m_newsPanel->clearNews();
-    if (data_service) {
-        data_service->setActiveTrackedSymbol(
-            symbol,
-            calculateStart(m_currentRange.isEmpty() ? "1M" : m_currentRange),
-            QDateTime::currentDateTime(),
-            m_currentInterval.isEmpty() ? "1d" : m_currentInterval
-        );
-        data_service->fetchAndSaveQuote(symbol);
-        data_service->fetchAndSaveCompanyNews(symbol);
-    }
+        qDebug() << "instrumentChanged:" << symbol << "interval:" << m_currentInterval;
+        m_currentSymbol = symbol;
+        m_newsPanel->clearNews();
+        if (data_service) {
+            data_service->setActiveTrackedSymbol(
+                symbol, calculateStart(m_currentRange.isEmpty() ? "1M" : m_currentRange),
+                QDateTime::currentDateTime(),
+                m_currentInterval.isEmpty() ? "1d" : m_currentInterval);
+            data_service->fetchAndSaveQuote(symbol);
+            data_service->fetchAndSaveCompanyNews(symbol);
+        }
     });
-    connect(m_toolbar, &HToolBar::intervalChanged, this, [this](const QString& value){
-    m_currentInterval = value;
-    if (value == "1W") m_currentInterval = "1wk";
-    if (data_service && !m_currentSymbol.isEmpty()) {
-        QDateTime end = QDateTime::currentDateTime();
-        QDateTime start = calculateStart(m_currentRange);
-        data_service->setActiveTrackedSymbol(m_currentSymbol, start, end, m_currentInterval);
-    }
+    connect(m_toolbar, &HToolBar::intervalChanged, this, [this](const QString& value) {
+        m_currentInterval = value;
+        if (value == "1W") m_currentInterval = "1wk";
+        if (data_service && !m_currentSymbol.isEmpty()) {
+            QDateTime end = QDateTime::currentDateTime();
+            QDateTime start = calculateStart(m_currentRange);
+            data_service->setActiveTrackedSymbol(m_currentSymbol, start, end, m_currentInterval);
+        }
     });
-    connect(m_toolbar, &HToolBar::rangeChanged, this, [this](const QString& value){
-    m_currentRange = value;
-    if (data_service && !m_currentSymbol.isEmpty()) {
-        QDateTime end = QDateTime::currentDateTime();
-        QDateTime start = calculateStart(m_currentRange);
-        data_service->setActiveTrackedSymbol(
-            m_currentSymbol, start, end,
-            m_currentInterval.isEmpty() ? "1d" : m_currentInterval
-        );
-    }
+    connect(m_toolbar, &HToolBar::rangeChanged, this, [this](const QString& value) {
+        m_currentRange = value;
+        if (data_service && !m_currentSymbol.isEmpty()) {
+            QDateTime end = QDateTime::currentDateTime();
+            QDateTime start = calculateStart(m_currentRange);
+            data_service->setActiveTrackedSymbol(
+                m_currentSymbol, start, end,
+                m_currentInterval.isEmpty() ? "1d" : m_currentInterval);
+        }
     });
     connect(m_sidePanel, &SidePanel::exportPngRequested, this, [this]() {
         QString path = QFileDialog::getSaveFileName(this, "Zapisz PNG", "", "PNG (*.png)");
@@ -74,7 +73,6 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
         QString path = QFileDialog::getSaveFileName(this, "Zapisz CSV", "", "CSV (*.csv)");
         if (!path.isEmpty()) m_chartPanel->exportToCsv(path);
     });
-
 }
 
 QDateTime MainWindow::calculateStart(const QString& range) {
@@ -83,40 +81,35 @@ QDateTime MainWindow::calculateStart(const QString& range) {
     if (range == "5D") return end.addDays(-5);
     if (range == "5M") return end.addMonths(-5);
     if (range == "1R") return end.addYears(-1);
-    return end.addMonths(-1); // domyślnie 1M
+    return end.addMonths(-1);  // domyślnie 1M
 }
 
 void MainWindow::setService(DataService* service) {
     data_service = service;
-    connect(data_service, &DataService::historicalDataReady,
-        m_chartPanel, &ChartPanel::onHistoricalDataReady);
-    connect(data_service, &DataService::companyNewsReady,
-        m_newsPanel, &NewsPanel::onNewsReady);
+    connect(data_service, &DataService::historicalDataReady, m_chartPanel,
+            &ChartPanel::onHistoricalDataReady);
+    connect(data_service, &DataService::companyNewsReady, m_newsPanel, &NewsPanel::onNewsReady);
     connect(data_service, &DataService::quoteReady, m_toolbar, &HToolBar::updateQuote);
-    connect(m_sidePanel, &SidePanel::overlayToggled,
-    this, [this](const QString& type, bool enabled) {
-        if (type == "MACD") {
-            m_chartPanel->onMacdToggled(enabled);
-        } else if (type == "SMA20") {
-            enabled ? m_chartPanel->addOverlay(ChartPanel::OverlayType::SMA20)
-                    : m_chartPanel->removeOverlay(ChartPanel::OverlayType::SMA20);
-        } else if (type == "SMA50") {
-            enabled ? m_chartPanel->addOverlay(ChartPanel::OverlayType::SMA50)
-                    : m_chartPanel->removeOverlay(ChartPanel::OverlayType::SMA50);
-        } else if (type == "EMA20") {
-            enabled ? m_chartPanel->addOverlay(ChartPanel::OverlayType::EMA20)
-                    : m_chartPanel->removeOverlay(ChartPanel::OverlayType::EMA20);
-        }
-    });
+    connect(m_sidePanel, &SidePanel::overlayToggled, this,
+            [this](const QString& type, bool enabled) {
+                if (type == "MACD") {
+                    m_chartPanel->onMacdToggled(enabled);
+                } else if (type == "SMA20") {
+                    enabled ? m_chartPanel->addOverlay(ChartPanel::OverlayType::SMA20)
+                            : m_chartPanel->removeOverlay(ChartPanel::OverlayType::SMA20);
+                } else if (type == "SMA50") {
+                    enabled ? m_chartPanel->addOverlay(ChartPanel::OverlayType::SMA50)
+                            : m_chartPanel->removeOverlay(ChartPanel::OverlayType::SMA50);
+                } else if (type == "EMA20") {
+                    enabled ? m_chartPanel->addOverlay(ChartPanel::OverlayType::EMA20)
+                            : m_chartPanel->removeOverlay(ChartPanel::OverlayType::EMA20);
+                }
+            });
 
     m_currentSymbol = "BTC-USD";
-    data_service->setActiveTrackedSymbol(
-        m_currentSymbol,
-        QDateTime::currentDateTime().addMonths(-1),
-        QDateTime::currentDateTime(),
-        "1d"
-    );
+    data_service->setActiveTrackedSymbol(m_currentSymbol,
+                                         QDateTime::currentDateTime().addMonths(-1),
+                                         QDateTime::currentDateTime(), "1d");
     data_service->fetchAndSaveQuote(m_currentSymbol);
     data_service->fetchAndSaveCompanyNews(m_currentSymbol);
-
 }

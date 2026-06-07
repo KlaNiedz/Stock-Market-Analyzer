@@ -1,27 +1,28 @@
 #ifndef HTOOLBAR_H
 #define HTOOLBAR_H
 
-#include <QToolBar>
-#include <QComboBox>
 #include <QButtonGroup>
+#include <QComboBox>
 #include <QLabel>
+#include <QToolBar>
+
 #include "db/Models.h"
 
 class HToolBar : public QToolBar {
     Q_OBJECT
 
-public:
+   public:
     explicit HToolBar(QWidget* parent = nullptr);
 
-public slots:
+   public slots:
     void updateQuote(const Quote& quote);
 
-signals:
+   signals:
     void instrumentChanged(const QString& symbol);
     void intervalChanged(const QString& interval);
     void rangeChanged(const QString& range);
 
-private:
+   private:
     QComboBox* m_instrumentCombo = nullptr;
     QButtonGroup* m_intervalGroup = nullptr;
     QButtonGroup* m_rangeGroup = nullptr;
