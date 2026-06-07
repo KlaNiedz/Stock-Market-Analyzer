@@ -67,7 +67,6 @@ bool DatabaseManager::initTables() {
         return false;
 }
 
-    qDebug() << "Database schema is ready";
     return true;
 }
 

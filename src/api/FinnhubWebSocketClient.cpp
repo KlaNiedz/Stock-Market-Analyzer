@@ -41,7 +41,6 @@ void FinnhubWebSocketClient::unsubscribeSymbol(const QString& symbol) {
 }
 
 void FinnhubWebSocketClient::onTextMessageReceived(const QString& message) {
-//   qDebug() << "Message received:" << message;
   const QJsonDocument doc = QJsonDocument::fromJson(message.toUtf8());
   if (!doc.isNull() && doc.isObject()) {
     QJsonObject jsonObj = doc.object();

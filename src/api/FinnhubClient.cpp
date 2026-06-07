@@ -39,13 +39,11 @@ void FinnhubClient::sendRequest(const QString& endpoint, const QUrlQuery& params
 }
 
 void FinnhubClient::fetchQuote(const QString& symbol) {
-    qDebug() << "FetchQuote";
     QUrlQuery params;
     params.addQueryItem("symbol", symbol);
     params.addQueryItem("token", apiKey);
 
     sendRequest("/quote", params, [this, symbol](const QJsonDocument& doc) {
-        qDebug() << "quoteReceived";
         emit quoteReceived(symbol, doc.object());
     });
 }

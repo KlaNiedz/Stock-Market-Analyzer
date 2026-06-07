@@ -43,7 +43,6 @@ void DataService::fetchAndSaveQuote(const QString& symbol) {
 
 void DataService::onQuoteReceived(const QString& symbol,
                                   const QJsonObject& json) {
-  qDebug() << "onQuoteReceived";
   Quote quote = Quote::fromJson(symbol, json);
 
   if (!db_manager->saveQuote(quote)) {
@@ -66,7 +65,6 @@ void DataService::fetchAndSaveCompanyNews(const QString& symbol) {
 
 void DataService::onComapnyNewsReceived(const QString& symbol,
                                         const QJsonArray& json) {
-  qDebug() << "onNewsReceived";
   int count = std::min(10, static_cast<int>(json.size()));
   for (int i = 0; i < count; ++i) {
     CompanyNews companyNews = CompanyNews::fromJson(json[i].toObject());
@@ -90,7 +88,6 @@ void DataService::fetchAndSaveHistoricalData(const QString& ticker,
 
   QList<Candlestick> cached =
       db_manager->getCandlesticks(ticker, interval, fromMs, toMs);
-  qDebug() << "cached candles:" << cached.size();
 
   if (!cached.isEmpty()) {
     qint64 rangeMs = toMs - fromMs;
@@ -111,8 +108,7 @@ void DataService::fetchAndSaveHistoricalData(const QString& ticker,
     int expectedCandles = rangeMs / intervalMs;
     int minRequired = expectedCandles * 0.8;
 
-    qDebug() << "expected:" << expectedCandles << "minRequired:" << minRequired
-             << "cached:" << cached.size();
+
 
     if (cached.size() >= minRequired) {
       HistoricalData hdata;
@@ -129,7 +125,6 @@ void DataService::fetchAndSaveHistoricalData(const QString& ticker,
 
 void DataService::onHistoricalDataReceived(const QString& symbol,
                                            const QJsonObject& json) {
-  qDebug() << "onHistoricalDataReceived";
   HistoricalData hdata = HistoricalData::fromJson(symbol, json);
   hdata.interval = currentInterval;
 
@@ -156,7 +151,6 @@ void DataService::onHistoricalDataReceived(const QString& symbol,
 
 void DataService::onMessageReceived(const QString& symbol, double price,
                                     long long timestamp, double volume) {
-  // qDebug() << "onMessageReceived";
   CurrentPrice current_price =
       CurrentPrice::fromJson(symbol, price, timestamp, volume);
 
@@ -223,10 +217,6 @@ void DataService::setActiveTrackedSymbol(const QString& symbol,
                                          const QDateTime& end,
                                          const QString& interval) {
   if (symbol.isEmpty()) return;
-
-  qDebug() << "DataService: Switching active tracked symbol to:" << symbol
-           << "Range:" << start.toString(Qt::ISODate) << "to"
-           << end.toString(Qt::ISODate) << "Interval:" << interval;
 
   fetchAndSaveHistoricalData(symbol, start, end, interval);
   auto stripped_symbol = symbol.split('-').first();

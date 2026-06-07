@@ -171,7 +171,6 @@ void ChartPanel::onMacdToggled(bool enabled) {
     }
 
     MacdResult macd = IndicatorsCalculator::calculateMACD(m_closePrices);
-    qDebug() << "closePrices size:" << m_closePrices.size() << "first:" << m_closePrices.first();
     QLineSeries* macdLine = new QLineSeries();
     QLineSeries* signalLine = new QLineSeries();
     macdLine->setName("MACD");
